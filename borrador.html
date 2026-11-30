@@ -862,6 +862,27 @@ th:first-child,td:first-child{text-align:left}
 .cat-sec{margin-top:16px;font-size:11px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
 .lkrow{display:flex;gap:10px;align-items:center;margin-top:18px;flex-wrap:wrap;font-size:13px;color:var(--text)}
 .lkrow select{border:1px solid var(--line);background:var(--surface);color:var(--text);border-radius:10px;padding:7px 10px;font-size:13px}
+
+.cat-c .cat-h{cursor:pointer;user-select:none}
+.cat-h .chev{display:inline-block;font-size:20px;line-height:1;color:var(--brand);transition:transform .18s;width:14px}
+.cat-c.open .cat-h .chev{transform:rotate(90deg)}
+.cat-h .ctx{flex:1;min-width:0}.cat-h .ctx b{display:block;flex:none}.cat-h .ctx small{display:block;margin-top:2px}
+.cat-h .mini{width:28px;height:28px;border-radius:50%;border:1px solid var(--brand);background:var(--surface);color:var(--brand);font-size:18px;line-height:1;font-weight:700;cursor:pointer;flex:none;padding:0}
+.cat-h .mini:hover{background:var(--brand);color:#fff}
+.cat-b{border-top:1px solid var(--line2)}.cat-b .cat-s:first-child{border-top:0}
+.fabw{position:sticky;bottom:16px;display:flex;justify-content:flex-end;padding:0 18px 16px;pointer-events:none;height:0;overflow:visible}
+.fabp{pointer-events:auto;width:58px;height:58px;border-radius:50%;border:0;background:var(--brand);color:#fff;box-shadow:0 8px 22px rgba(4,33,15,.38);cursor:pointer;display:flex;align-items:center;justify-content:center;transform:translateY(-58px)}
+.fabp svg{width:26px;height:26px}.fabp:hover{filter:brightness(1.1)}
+.lkd{margin-top:18px;border-top:1px solid var(--line2);padding-top:10px}.lkd summary{cursor:pointer;font-size:12px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
+.ctsh{position:absolute;inset:0;display:none;z-index:10}.ctsh.on{display:block;position:fixed}
+.ctsb{position:absolute;inset:0;background:rgba(0,0,0,.45)}
+.ctsp{position:absolute;left:50%;bottom:0;transform:translateX(-50%);width:min(620px,100%);background:var(--surface);border-radius:20px 20px 0 0;padding:16px 18px calc(18px + env(safe-area-inset-bottom));box-shadow:0 -10px 30px rgba(0,0,0,.3)}
+.cth2{display:flex;align-items:center;justify-content:space-between;margin-bottom:12px}.cth2 b{font-size:16px;color:var(--head)}
+.seg3{display:flex;border:1px solid var(--brand);border-radius:999px;overflow:hidden;margin-bottom:12px}
+.seg3 button{flex:1;border:0;background:var(--surface);color:var(--brand);font-weight:800;font-size:13px;padding:9px 10px;cursor:pointer}.seg3 button.on{background:var(--brand);color:#fff}
+.cl2{display:block;margin:10px 0 5px;font-size:11px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+.ctsp input,.ctsp select{width:100%;box-sizing:border-box;border:1px solid var(--line);background:var(--surface);color:var(--text);border-radius:12px;padding:12px;font-size:15px}
+.ctsa{display:flex;gap:10px;justify-content:flex-end;margin-top:14px}.ctsa .btn{padding:10px 18px;font-size:13px}
 </style>
 </head>
 <body>
@@ -1330,7 +1351,7 @@ function provSet(){var p=cur().proveedor;return p?p.split(',').filter(Boolean):[
   document.getElementById('pv-a').addEventListener('click',function(){dash.setParams({proveedor:Object.keys(sel).join(',')});cierra();});
   window.provAbre=function(){sel={};provSet().forEach(function(n){sel[n]=true;});document.getElementById('pv-q').value='';o.style.display='flex';document.body.style.overflow='hidden';pinta();setTimeout(function(){try{document.getElementById('pv-q').focus();}catch(e){}},50);};
 })();
-function provHead(){var hd=el('div','zvp h');var n=provSet().length;var b=document.createElement('button');b.type='button';b.className='phb'+(n?' on':'');b.setAttribute('aria-label','Filtrar proveedores');b.innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M3 4h18l-7 8v6l-4 2v-8z"/></svg>';b.appendChild(document.createTextNode('Proveedor'+(n?' ('+n+')':'')));b.addEventListener('click',function(ev){ev.stopPropagation();window.provAbre();});
+function provHead(){var hd=el('div','zvp h');var n=provSet().length;var b=document.createElement('button');b.type='button';b.className='phb'+(n?' on':'');b.setAttribute('aria-label','Buscar y filtrar proveedores');b.title='Buscar proveedor';b.innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.3-4.3"/></svg>';b.appendChild(document.createTextNode('Proveedor'+(n?' ('+n+')':'')+' · buscar'));b.addEventListener('click',function(ev){ev.stopPropagation();window.provAbre();});
   var c1=el('div');c1.appendChild(b);hd.appendChild(c1);['','Gasto neto','%','Acum.'].forEach(function(t){hd.appendChild(el('div',null,t));});return hd;}
 function zvHead(a,b){var hd=el('div','zvp h');[a,'','Gasto neto','%',b].forEach(function(t){hd.appendChild(el('div',null,t));});return hd;}
 function zvBtn(txt,fn){var b=el('button','btn',txt);b.style.marginTop='10px';b.addEventListener('click',fn);return b;}
@@ -1831,37 +1852,53 @@ try{if('serviceWorker' in navigator&&location.protocol==='https:'){window.addEve
 })();
 
 
-/* ===== Administrar categorías y subcategorías (crear / activar / desactivar; lo ya registrado no se toca) ===== */
+/* ===== Administrar categorías y subcategorías (lista desplegable + botón «+»; lo ya registrado no se toca) ===== */
 (function(){
-  var C=[];var o=document.createElement('div');o.className='ovl';o.id='catovl';
-  o.innerHTML='<div class="mdl"><div class="mh"><div><h3>Categorías y subcategorías</h3><div class="sub2">Crea nuevas y activa o desactiva las que uses. Desactivar solo la oculta al clasificar: las compras ya registradas conservan su categoría.</div></div><button class="mx" id="ct-x" aria-label="Cerrar">✕</button></div><div class="mb"><div class="amsg" id="ct-m"></div>'
-   +'<div class="cat-sec">Nueva categoría</div><div class="cat-add"><input type="text" id="ct-nc" placeholder="Nombre de la categoría" maxlength="60"><button class="btn pri" id="ct-bc" type="button">Crear categoría</button></div>'
-   +'<div class="cat-sec">Nueva subcategoría</div><div class="cat-add"><select id="ct-sc" aria-label="Categoría de la subcategoría"></select><input type="text" id="ct-ns" placeholder="Nombre de la subcategoría" maxlength="60"><button class="btn pri" id="ct-bs" type="button">Crear subcategoría</button></div>'
-   +'<div class="cat-sec">Listado</div><div class="srch" style="margin-top:8px"><input type="text" id="ct-q" placeholder="Buscar categoría o subcategoría" aria-label="Buscar"></div><div id="ct-l"></div>'
-   +'<div class="cat-sec">Seguridad de la sesión</div><div class="lkrow"><span>Bloquear la app tras</span><select id="ct-lk"><option value="5">5 minutos</option><option value="15">15 minutos</option><option value="30">30 minutos</option><option value="60">1 hora</option><option value="0">Nunca</option></select><span>sin usarla</span></div></div></div>';
+  var C=[];var abierto={};var modo='c';var o=document.createElement('div');o.className='ovl';o.id='catovl';
+  o.innerHTML='<div class="mdl"><div class="mh"><div><h3>Categorías</h3><div class="sub2">Toca una categoría para ver sus subcategorías. Desactivar solo la oculta al clasificar: lo ya registrado no cambia.</div></div><button class="mx" id="ct-x" aria-label="Cerrar">✕</button></div><div class="mb"><div class="amsg" id="ct-m"></div>'
+   +'<div class="srch"><input type="text" id="ct-q" placeholder="Buscar categoría o subcategoría" aria-label="Buscar"></div><div id="ct-l" style="padding-bottom:8px"></div>'
+   +'<details class="lkd"><summary>Seguridad de la sesión</summary><div class="lkrow"><span>Bloquear la app tras</span><select id="ct-lk"><option value="5">5 minutos</option><option value="15">15 minutos</option><option value="30">30 minutos</option><option value="60">1 hora</option><option value="0">Nunca</option></select><span>sin usarla</span></div></details></div>'
+   +'<div class="fabw"><button class="fabp" id="ct-fab" type="button" aria-label="Crear categoría o subcategoría" title="Crear"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg></button></div></div>'
+   +'<div class="ctsh" id="ct-sh"><div class="ctsb" id="ct-sb"></div><div class="ctsp"><div class="cth2"><b>Crear nuevo</b><button class="mx" id="ct-shx" type="button" aria-label="Cerrar">✕</button></div>'
+   +'<div class="seg3"><button type="button" id="ct-tc" class="on">Categoría</button><button type="button" id="ct-ts">Subcategoría</button></div>'
+   +'<div id="ct-fsc" style="display:none"><label class="cl2" for="ct-sc">Dentro de la categoría</label><select id="ct-sc"></select></div>'
+   +'<label class="cl2" for="ct-nm" id="ct-lb">Nombre de la categoría</label><input type="text" id="ct-nm" maxlength="60" placeholder="Ej.: Mascotas" autocomplete="off">'
+   +'<div class="amsg" id="ct-m2"></div><div class="ctsa"><button class="btn" id="ct-cn" type="button">Cancelar</button><button class="btn pri" id="ct-sv" type="button">Crear</button></div></div></div>';
   document.body.appendChild(o);
   function $c(i){return document.getElementById(i);}
   function msg(t,k){var m=$c('ct-m');m.textContent=t||'';m.className='amsg'+(t?' '+(k||'err'):'');}
-  function cierra(){o.style.display='none';document.body.style.overflow='';}
+  function msg2(t,k){var m=$c('ct-m2');m.textContent=t||'';m.className='amsg'+(t?' '+(k||'err'):'');}
+  function cierra(){o.style.display='none';document.body.style.overflow='';hoja(false);}
   $c('ct-x').addEventListener('click',cierra);o.addEventListener('click',function(e){if(e.target===o){cierra();}});
   function protegida(c){return normT(c.nombre)==='pendientes';}
   function errTxt(e){var m=String((e&&e.message)||e||'');if(/app_admin_|function|schema cache/i.test(m)){return 'Falta instalar el archivo SIMI_categorias_admin.sql en Supabase (SQL Editor > New query > pegar > Run).';}if(/NO_ADMIN/i.test(m)){return 'Esta cuenta no es administradora del proyecto.';}if(/YA_EXISTE/i.test(m)){return 'Ya existe una con ese nombre.';}return m||'No se pudo completar.';}
   function activas(){var l=[];C.forEach(function(c){if(c.activo&&!protegida(c)){(c.subcategorias||[]).forEach(function(sc){if(sc.activo){l.push({id:sc.id,nombre:sc.nombre,categoria:c.nombre});}});}});return l;}
   function carga(){return sb.rpc('app_admin_categorias').then(function(r){if(r.error||!r.data){msg(errTxt(r.error),'err');return false;}C=r.data.categorias||[];window.__subActivas=activas();pinta();return true;},function(){msg('No pude conectar. Revisa tu conexión.','err');return false;});}
-  function pinta(){var q=normT($c('ct-q').value);var L=$c('ct-l');L.textContent='';
-    var sel=$c('ct-sc');var v=sel.value;sel.textContent='';var o0=document.createElement('option');o0.value='';o0.textContent='Categoría…';sel.appendChild(o0);C.forEach(function(c){if(!protegida(c)){var op=document.createElement('option');op.value=c.id;op.textContent=c.nombre+(c.activo?'':' (desactivada)');sel.appendChild(op);}});sel.value=v;
-    var any=false;C.forEach(function(c){var subs=(c.subcategorias||[]);var hit=!q||normT(c.nombre).indexOf(q)>=0;var sh=subs.filter(function(x){return !q||hit||normT(x.nombre).indexOf(q)>=0;});if(!hit&&!sh.length){return;}any=true;
-      var box=el('div','cat-c'+(c.activo?'':' off'));var h=el('div','cat-h');var nm=el('b',null,c.nombre);h.appendChild(nm);h.appendChild(el('small',null,subs.length+' subcategoría'+(subs.length===1?'':'s')+(c.activo?'':' · desactivada')));
-      if(!protegida(c)){h.appendChild(tog(c.activo,function(on){return sb.rpc('app_admin_categoria_activo',{p_id:c.id,p_activo:on});}));}else{h.appendChild(el('small',null,'Fija'));}
-      box.appendChild(h);(hit?subs:sh).forEach(function(sc){var r=el('div','cat-s'+(sc.activo?'':' off'));var n=el('div','n',sc.nombre);n.appendChild(el('small',null,'  '+(sc.productos||0)+' producto'+((sc.productos||0)===1?'':'s')));r.appendChild(n);
-        if(!protegida(c)){r.appendChild(tog(sc.activo,function(on){return sb.rpc('app_admin_subcategoria_activo',{p_id:sc.id,p_activo:on});}));}box.appendChild(r);});L.appendChild(box);});
-    if(!any){L.appendChild(el('div','hint','Nada que mostrar.'));}}
-  function tog(on,fn){var b=el('button','tg'+(on?' on':''),on?'Activa':'Desactivada');b.type='button';b.addEventListener('click',function(){var nuevo=!on;b.disabled=true;msg('');fn(nuevo).then(function(r){b.disabled=false;if(r.error||!r.data||!r.data.ok){msg(errTxt(r.error||{message:(r.data&&r.data.error)||''}),'err');return;}msg(nuevo?'Activada.':'Desactivada. Lo ya registrado no cambió.','ok');carga();});});return b;}
+  function tog(on,fn){var b=el('button','tg'+(on?' on':''),on?'Activa':'Desactivada');b.type='button';b.addEventListener('click',function(ev){ev.stopPropagation();var nuevo=!on;b.disabled=true;msg('');fn(nuevo).then(function(r){b.disabled=false;if(r.error||!r.data||!r.data.ok){msg(errTxt(r.error||{message:(r.data&&r.data.error)||''}),'err');return;}msg(nuevo?'Activada.':'Desactivada. Lo ya registrado no cambió.','ok');carga();});});return b;}
+  function pinta(){var q=normT($c('ct-q').value);var L=$c('ct-l');L.textContent='';var any=false;
+    C.forEach(function(c){var subs=(c.subcategorias||[]);var hit=!q||normT(c.nombre).indexOf(q)>=0;var sh=subs.filter(function(x){return !q||hit||normT(x.nombre).indexOf(q)>=0;});if(!hit&&!sh.length){return;}any=true;
+      var prod=subs.reduce(function(a,x){return a+(x.productos||0);},0);var abre=!!q||!!abierto[c.id];
+      var box=el('div','cat-c'+(c.activo?'':' off')+(abre?' open':''));var h=el('div','cat-h');h.setAttribute('role','button');h.tabIndex=0;
+      h.appendChild(el('span','chev','›'));var tx=el('div','ctx');tx.appendChild(el('b',null,c.nombre));tx.appendChild(el('small',null,subs.length+' subcategoría'+(subs.length===1?'':'s')+' · '+prod+' producto'+(prod===1?'':'s')+(c.activo?'':' · desactivada')));h.appendChild(tx);
+      if(!protegida(c)){var ad=el('button','mini','+');ad.type='button';ad.title='Agregar subcategoría a '+c.nombre;ad.setAttribute('aria-label','Agregar subcategoría a '+c.nombre);ad.addEventListener('click',function(ev){ev.stopPropagation();hoja(true,'s',c.id);});h.appendChild(ad);h.appendChild(tog(c.activo,function(on){return sb.rpc('app_admin_categoria_activo',{p_id:c.id,p_activo:on});}));}else{h.appendChild(el('small',null,'Fija'));}
+      function alterna(){abierto[c.id]=!abierto[c.id];pinta();}h.addEventListener('click',alterna);h.addEventListener('keydown',function(e){if(e.key==='Enter'||e.key===' '){e.preventDefault();alterna();}});
+      box.appendChild(h);
+      if(abre){var cont=el('div','cat-b');(hit?subs:sh).forEach(function(sc){var r=el('div','cat-s'+(sc.activo?'':' off'));var n=el('div','n',sc.nombre);n.appendChild(el('small',null,'  '+(sc.productos||0)+' producto'+((sc.productos||0)===1?'':'s')));r.appendChild(n);
+        if(!protegida(c)){r.appendChild(tog(sc.activo,function(on){return sb.rpc('app_admin_subcategoria_activo',{p_id:sc.id,p_activo:on});}));}cont.appendChild(r);});if(!subs.length){cont.appendChild(el('div','hint','Sin subcategorías todavía. Toca + para agregar una.'));}box.appendChild(cont);}
+      L.appendChild(box);});
+    if(!any){L.appendChild(el('div','hint',C.length?'Nada coincide con tu búsqueda.':'Cargando…'));}}
   $c('ct-q').addEventListener('input',pinta);
-  $c('ct-bc').addEventListener('click',function(){var n=$c('ct-nc').value.trim();if(n.length<2){msg('Escribe el nombre de la categoría.','err');return;}msg('');sb.rpc('app_admin_categoria_crear',{p_nombre:n}).then(function(r){if(r.error||!r.data||!r.data.ok){msg(errTxt(r.error||{message:(r.data&&r.data.error)||''}),'err');return;}$c('ct-nc').value='';msg('Categoría creada. Ahora agrégale sus subcategorías.','ok');carga();});});
-  $c('ct-bs').addEventListener('click',function(){var cid=$c('ct-sc').value;var n=$c('ct-ns').value.trim();if(!cid){msg('Elige primero la categoría.','err');return;}if(n.length<2){msg('Escribe el nombre de la subcategoría.','err');return;}msg('');sb.rpc('app_admin_subcategoria_crear',{p_categoria:Number(cid),p_nombre:n}).then(function(r){if(r.error||!r.data||!r.data.ok){msg(errTxt(r.error||{message:(r.data&&r.data.error)||''}),'err');return;}$c('ct-ns').value='';msg('Subcategoría creada. Ya aparece al clasificar.','ok');carga();});});
+  /* hoja inferior para crear */
+  function pon(m){modo=m;$c('ct-tc').className=m==='c'?'on':'';$c('ct-ts').className=m==='s'?'on':'';$c('ct-fsc').style.display=m==='s'?'block':'none';$c('ct-lb').textContent=m==='c'?'Nombre de la categoría':'Nombre de la subcategoría';$c('ct-nm').placeholder=m==='c'?'Ej.: Mascotas':'Ej.: Veterinario';}
+  function hoja(on,m,cid){var h=$c('ct-sh');if(!on){h.classList.remove('on');return;}msg2('');pon(m||'c');var sel=$c('ct-sc');sel.textContent='';var o0=document.createElement('option');o0.value='';o0.textContent='Elige la categoría…';sel.appendChild(o0);C.forEach(function(c){if(!protegida(c)){var op=document.createElement('option');op.value=c.id;op.textContent=c.nombre+(c.activo?'':' (desactivada)');sel.appendChild(op);}});sel.value=cid?String(cid):'';$c('ct-nm').value='';h.classList.add('on');setTimeout(function(){try{$c('ct-nm').focus();}catch(e){}},80);}
+  $c('ct-fab').addEventListener('click',function(){hoja(true,'c');});$c('ct-shx').addEventListener('click',function(){hoja(false);});$c('ct-cn').addEventListener('click',function(){hoja(false);});$c('ct-sb').addEventListener('click',function(){hoja(false);});
+  $c('ct-tc').addEventListener('click',function(){pon('c');});$c('ct-ts').addEventListener('click',function(){pon('s');});
+  $c('ct-nm').addEventListener('keydown',function(e){if(e.key==='Enter'){e.preventDefault();$c('ct-sv').click();}});
+  $c('ct-sv').addEventListener('click',function(){var n=$c('ct-nm').value.trim();if(n.length<2){msg2('Escribe el nombre.','err');return;}var bt=$c('ct-sv');
+    if(modo==='c'){bt.disabled=true;sb.rpc('app_admin_categoria_crear',{p_nombre:n}).then(function(r){bt.disabled=false;if(r.error||!r.data||!r.data.ok){msg2(errTxt(r.error||{message:(r.data&&r.data.error)||''}),'err');return;}if(r.data.id){abierto[r.data.id]=true;}hoja(false);msg('Categoría «'+n+'» creada. Toca el + de su fila para agregarle subcategorías.','ok');carga();});}
+    else{var cid=$c('ct-sc').value;if(!cid){msg2('Elige la categoría.','err');return;}bt.disabled=true;sb.rpc('app_admin_subcategoria_crear',{p_categoria:Number(cid),p_nombre:n}).then(function(r){bt.disabled=false;if(r.error||!r.data||!r.data.ok){msg2(errTxt(r.error||{message:(r.data&&r.data.error)||''}),'err');return;}abierto[cid]=true;hoja(false);msg('Subcategoría «'+n+'» creada. Ya aparece al clasificar.','ok');carga();});}});
   $c('ct-lk').addEventListener('change',function(){window.setLockMin(Number($c('ct-lk').value));msg('Listo: la app se bloqueará '+($c('ct-lk').value==='0'?'nunca.':'tras '+$c('ct-lk').options[$c('ct-lk').selectedIndex].text+' sin usarla.'),'ok');});
-  document.getElementById('b-cat').addEventListener('click',function(){o.style.display='flex';document.body.style.overflow='hidden';msg('');try{$c('ct-lk').value=String(window.getLockMin());if($c('ct-lk').value!==String(window.getLockMin())){$c('ct-lk').value='15';}}catch(e){}carga();});
+  document.getElementById('b-cat').addEventListener('click',function(){o.style.display='flex';document.body.style.overflow='hidden';msg('');$c('ct-q').value='';try{$c('ct-lk').value=String(window.getLockMin());if($c('ct-lk').value!==String(window.getLockMin())){$c('ct-lk').value='15';}}catch(e){}carga();});
   window.catCarga=function(){return window.__subActivas?Promise.resolve(true):carga();};
   window.catRefresca=carga;
 })();
