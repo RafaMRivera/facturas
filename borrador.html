@@ -959,12 +959,15 @@ th:first-child,td:first-child{text-align:left}
 .cu-av{background:var(--amber-soft);border:1px solid var(--amber-line);color:var(--text);border-radius:12px;padding:10px 12px;font-size:12.5px;margin-bottom:10px;line-height:1.45}
 .cu-ch{position:relative}.cu-svg{width:100%;height:auto;display:block;touch-action:pan-y}
 .cu-gl{stroke:var(--line);stroke-width:1;stroke-dasharray:3 4}.cu-gx{fill:var(--muted);font-size:11px;font-family:inherit}
+.cu-ml{max-height:min(62vh,560px);overflow-y:auto;overscroll-behavior:contain;padding-right:4px;scrollbar-width:thin;scrollbar-color:var(--brand) transparent}.cu-ml::-webkit-scrollbar{width:7px}.cu-ml::-webkit-scrollbar-thumb{background:var(--brand);border-radius:8px}.cu-ml .cu-mm{position:sticky;top:0;z-index:2;background:var(--surface);padding:6px 0 4px}.cu-pie{text-align:center;color:var(--muted);font-size:12px;padding:10px 0 4px}
+.cu-lr{stroke:#ff6b6b;stroke-width:2.4;stroke-linejoin:round;stroke-linecap:round}.cu-dr{fill:#ff6b6b;stroke:var(--surface);stroke-width:2}.cu-lg{display:flex;flex-wrap:wrap;gap:6px 16px;margin-top:8px;font-size:12px;color:var(--muted)}.cu-lg i{display:inline-block;width:18px;height:3px;border-radius:3px;vertical-align:middle;margin-right:6px}
+.cu-acts{display:flex;align-items:center;gap:6px}.cu-fe{font:inherit;font-size:10.5px;font-weight:800;border-radius:999px;padding:1px 9px;cursor:pointer;border:1px solid var(--line);background:transparent;color:var(--muted)}.cu-fe.on{border-color:#1f9d55;color:#1f9d55;background:rgba(31,157,85,.12)}.cu-fe:hover{border-color:var(--brand);color:var(--brand)}.cu-hr{font-size:9px!important;font-weight:700;text-transform:none!important;margin-top:2px;white-space:nowrap}
 .cu-ln{stroke:var(--brand);stroke-width:2.6;stroke-linejoin:round;stroke-linecap:round}.cu-cr{stroke:var(--brand);stroke-width:1;stroke-dasharray:4 3}
 .cu-dt{fill:var(--brand);stroke:var(--surface);stroke-width:2.5}
 .cu-tp2{position:absolute;top:6px;transform:translateX(-50%);background:var(--head);color:var(--surface);border-radius:10px;padding:7px 10px;font-size:12px;display:flex;flex-direction:column;gap:1px;pointer-events:none;white-space:nowrap;box-shadow:0 6px 18px rgba(0,0,0,.3)}.cu-tp2 small{opacity:.75}.cu-tp2 b{font-size:14px}
 [data-theme=dark] .cu-tp2{background:#EAF5EE;color:#04210F}
 .cu-mm{font-size:11px;font-weight:800;letter-spacing:.08em;color:var(--muted);padding:12px 2px 6px}
-.cu-mr{display:grid;grid-template-columns:44px 1fr auto;gap:12px;align-items:center;padding:9px 2px;border-top:1px solid var(--line2)}
+.cu-mr{display:grid;grid-template-columns:54px 1fr auto;gap:12px;align-items:center;padding:9px 2px;border-top:1px solid var(--line2)}
 .cu-md{display:flex;flex-direction:column;align-items:center;line-height:1.1;background:var(--soft);border-radius:10px;padding:5px 0}.cu-md b{font-size:16px;color:var(--head)}.cu-md small{font-size:10px;font-weight:800;text-transform:uppercase;color:var(--muted)}
 .cu-mt{display:flex;flex-direction:column;gap:3px;min-width:0}.cu-mn{font-weight:700;color:var(--head);font-size:13.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.cu-ms{font-size:11.5px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .bd{font-style:normal;font-weight:800;font-size:10.5px;padding:2px 8px;border-radius:999px;display:inline-block}.bd-p{background:var(--amber-soft);color:var(--amber);border:1px solid var(--amber-line)}.bd-r{background:var(--red-soft);color:var(--red);border:1px solid var(--red-line)}.bd-t{background:var(--soft);color:var(--brand);border:1px solid var(--soft2)}
@@ -2222,45 +2225,68 @@ try{if('serviceWorker' in navigator&&location.protocol==='https:'){window.addEve
     (SER[c.id]?Promise.resolve({data:SER[c.id]}):sb.rpc('app_cuenta_serie',{p:{cuenta_id:c.id}})).then(function(r){if(pedido!==selId){return;}box.textContent='';
       if(r.error||!r.data||!r.data.ok){box.appendChild(el('div','cu-cargando',/function|schema cache|app_cuenta_serie/i.test(String((r.error&&r.error.message)||''))?'Falta instalar el archivo SIMI_serie_saldo.sql en Supabase (SQL Editor > New query > pegar > Run).':'No pude armar la gráfica.'));return;}
       SER[c.id]=r.data;grafica(box,r.data,c);},function(){box.textContent='';box.appendChild(el('div','cu-cargando','No pude conectar.'));});
-    sb.rpc('app_movimientos_listar',{p:{cuenta_id:c.id,limite:300}}).then(function(r){if(pedido!==selId){return;}ml.textContent='';if(r.error||!r.data){ml.appendChild(el('div','cu-cargando',/function|schema cache|app_movimientos/i.test(String((r.error&&r.error.message)||''))?'Falta instalar el archivo SIMI_movimientos.sql en Supabase.':'No pude cargar los movimientos.'));return;}MOV=r.data.movimientos||[];lista(c,ml);},function(){ml.textContent='';ml.appendChild(el('div','cu-cargando','No pude conectar.'));});
+    PAG={off:0,fin:false,cargando:false,gr:null};MOV=[];
+    ml.addEventListener('scroll',function(){if(ml.scrollTop+ml.clientHeight>=ml.scrollHeight-140){cargaMas(c,ml,pedido);}});
+    cargaMas(c,ml,pedido);
   }
-  function lista(c,ml){ml.textContent='';var rows=MOV.filter(function(m){if(FIL==='todos'){return true;}if(FIL==='pend'){return m.estado!=='OK';}return m.clase===FIL;});
-    if(!rows.length){ml.appendChild(el('div','cu-cargando',MOV.length?'No hay movimientos con ese filtro.':'Esta cuenta todavía no tiene movimientos. Llegarán solos desde tus comprobantes.'));return;}
-    var gr=null;
-    rows.slice(0,120).forEach(function(m){var mes=String(m.fecha).slice(0,7);if(mes!==gr){gr=mes;ml.appendChild(el('div','cu-mm',MESC[Number(mes.slice(5))-1].toUpperCase()+' '+mes.slice(0,4)));}
-      var r=el('div','cu-mr');var d=el('div','cu-md');d.appendChild(el('b',null,String(Number(String(m.fecha).slice(8,10)))));d.appendChild(el('small',null,MESC[Number(String(m.fecha).slice(5,7))-1]));r.appendChild(d);
+  var PAG={off:0,fin:false,cargando:false,gr:null};var PG=60;
+  function pie(ml,t){quitaPie(ml);ml.appendChild(el('div','cu-pie',t));}
+  function quitaPie(ml){var x=ml.querySelector('.cu-pie');if(x){x.parentNode.removeChild(x);}var y=ml.querySelector('.cu-cargando');if(y){y.parentNode.removeChild(y);}}
+  function cargaMas(c,ml,pedido){if(PAG.cargando||PAG.fin||pedido!==selId){return;}PAG.cargando=true;if(MOV.length){pie(ml,'Cargando más movimientos…');}
+    sb.rpc('app_movimientos_listar',{p:{cuenta_id:c.id,limite:PG,desplazar:PAG.off}}).then(function(r){PAG.cargando=false;if(pedido!==selId){return;}quitaPie(ml);
+      if(r.error||!r.data){PAG.fin=true;ml.appendChild(el('div','cu-cargando',/function|schema cache|app_movimientos/i.test(String((r.error&&r.error.message)||''))?'Falta instalar el archivo SIMI_movimientos.sql en Supabase.':'No pude cargar los movimientos.'));return;}
+      var nu=r.data.movimientos||[];PAG.off+=nu.length;if(nu.length<PG){PAG.fin=true;}MOV=MOV.concat(nu);pintaFilas(c,ml,nu);
+      if(!MOV.length){ml.appendChild(el('div','cu-cargando','Esta cuenta todavía no tiene movimientos. Llegarán solos desde tus comprobantes y extractos.'));return;}
+      if(PAG.fin){pie(ml,(ml.querySelector('.cu-mr')?'Eso es todo: '+MOV.length+' movimientos.':'No hay movimientos con ese filtro.'));}else{pie(ml,'Desliza hacia abajo para ver más');if(ml.scrollHeight<=ml.clientHeight+24){cargaMas(c,ml,pedido);}}
+    },function(){PAG.cargando=false;quitaPie(ml);ml.appendChild(el('div','cu-cargando','No pude conectar. Revisa tu conexión.'));});}
+  function lista(c,ml){ml.textContent='';PAG.gr=null;pintaFilas(c,ml,MOV);
+    if(PAG.fin){pie(ml,ml.querySelector('.cu-mr')?'Eso es todo: '+MOV.length+' movimientos.':(MOV.length?'No hay movimientos con ese filtro.':'Esta cuenta todavía no tiene movimientos.'));}
+    else{pie(ml,'Desliza hacia abajo para ver más');if(ml.scrollHeight<=ml.clientHeight+24){cargaMas(c,ml,selId);}}}
+  function horaTxt(h){if(!h){return '';}var p=String(h).split(':');var H=Number(p[0]),M=p[1]||'00';if(isNaN(H)){return '';}var ap=H>=12?'pm':'am';H=H%12;if(H===0){H=12;}return H+':'+M+' '+ap;}
+  function pintaFilas(c,ml,filas){var rows=filas.filter(function(m){if(FIL==='todos'){return true;}if(FIL==='pend'){return m.estado!=='OK';}return m.clase===FIL;});
+    rows.forEach(function(m){var mes=String(m.fecha).slice(0,7);if(mes!==PAG.gr){PAG.gr=mes;ml.appendChild(el('div','cu-mm',MESC[Number(mes.slice(5))-1].toUpperCase()+' '+mes.slice(0,4)));}
+      var r=el('div','cu-mr');var d=el('div','cu-md');d.appendChild(el('b',null,String(Number(String(m.fecha).slice(8,10)))));d.appendChild(el('small',null,MESC[Number(String(m.fecha).slice(5,7))-1]));var hh=horaTxt(m.hora);if(hh){d.appendChild(el('small','cu-hr',hh));}r.appendChild(d);
       var mid=el('div','cu-mt');mid.appendChild(el('span','cu-mn',m.tercero||'(sin tercero)'));var sub=el('span','cu-ms');
       var tag=null;if(m.estado==='PEND_IDENTIFICAR'){tag=['bd-p',m.cuenta_destino_id===c.id?'Ingreso pendiente por identificar':'Salida pendiente por identificar'];}else if(m.clase==='TRANSFERENCIA'){tag=['bd-t',m.cuenta_destino_id===c.id?'Traslado recibido':'Traslado enviado'];}else if(m.estado==='REVISAR'){tag=['bd-r','Por revisar'];}else if(m.estado!=='OK'){tag=['bd-p','Por clasificar'];}
       if(tag){sub.appendChild(el('i','bd '+tag[0],tag[1]));}else{sub.appendChild(el('span',null,m.clase==='GASTO'?((m.categoria?m.categoria+' · ':'')+(m.subcategoria||'')):(m.fuente_ingreso||'')));}
-      if(m.descripcion&&!tag){}
       mid.appendChild(sub);r.appendChild(mid);
       var ent=(m.clase==='INGRESO')||(m.clase==='TRANSFERENCIA'&&m.cuenta_destino_id===c.id);var v=el('div','cu-mv');v.appendChild(el('b',ent?'pos':'neg',(ent?'+':'−')+'$'+thou(Number(m.valor))));
-      if(m.pdf_url){var a=document.createElement('a');a.href=m.pdf_url;a.target='_blank';a.rel='noopener';a.className='cu-pdf';a.title='Ver el comprobante en PDF';a.textContent='PDF';v.appendChild(a);}
-      r.appendChild(v);ml.appendChild(r);});
-    if(rows.length>120){ml.appendChild(el('div','cu-cargando','Se muestran los 120 más recientes de '+rows.length+'.'));}}
+      var ac=el('div','cu-acts');var fe=el('button','cu-fe'+(m.con_factura?' on':''),m.con_factura?'F. electrónica':'Sin F.E');fe.type='button';fe.title=m.con_factura?'Ver la factura electrónica de este pago':'Este pago aún no tiene factura electrónica asociada';fe.addEventListener('click',function(){feAbre(m,ent);});ac.appendChild(fe);
+      if(m.pdf_url){var a=document.createElement('a');a.href=m.pdf_url;a.target='_blank';a.rel='noopener';a.className='cu-pdf';a.title='Ver el comprobante en PDF';a.textContent='PDF';ac.appendChild(a);}
+      v.appendChild(ac);r.appendChild(v);ml.appendChild(r);});}
+  /* ---------- Ventana de la factura electrónica de un pago (la integración con las facturas viene en la siguiente fase) ---------- */
+  var FE=document.createElement('div');FE.className='ctsh';FE.id='fe-sh';
+  FE.innerHTML='<div class="ctsb" id="fe-sb"></div><div class="ctsp cu-sp"><div class="cth2"><b>Factura electrónica</b><button class="mx" id="fe-x" type="button" aria-label="Cerrar">✕</button></div><div class="cu-f2"><div id="fe-r" class="ex-r"></div><div id="fe-t" class="hint" style="margin-top:10px"></div></div><div class="ctsa"><button class="btn pri" id="fe-cn" type="button">Cerrar</button></div></div>';
+  o.appendChild(FE);
+  function feCierra(){$u('fe-sh').classList.remove('on');}
+  $u('fe-x').addEventListener('click',feCierra);$u('fe-cn').addEventListener('click',feCierra);$u('fe-sb').addEventListener('click',feCierra);
+  function feAbre(m,ent){var r=$u('fe-r');r.textContent='';r.appendChild(el('b',null,m.tercero||'(sin tercero)'));var h=horaTxt(m.hora);r.appendChild(el('span',null,fechaTxt(m.fecha)+(h?' · '+h:'')+' · '+(ent?'+':'−')+'$'+thou(Number(m.valor))));
+    $u('fe-t').textContent=m.con_factura?'Este pago ya tiene una factura electrónica asociada. En la siguiente fase aquí verás el detalle: proveedor, CUFE, productos, IVA y categorías.':'Este pago todavía no tiene factura electrónica asociada. En la siguiente fase aquí verás las facturas candidatas (mismo valor, fecha y proveedor) para emparejarlas con un clic.';
+    $u('fe-sh').classList.add('on');}
   function grafica(box,d,c){var pts=(d.puntos||[]).map(function(x){return {f:String(x.f).slice(0,10),s:Number(x.saldo),e:Number(x.ent),o:Number(x.sal)};});
+    var mes0='',ini0=0,ia0=0,ga0=0;pts.forEach(function(x){var mk=x.f.slice(0,7);if(mk!==mes0){mes0=mk;ini0=x.s-x.e+x.o;ia0=0;ga0=0;}ia0+=x.e;ga0+=x.o;x.ini=ini0;x.ia=ia0;x.ga=ga0;x.g=ini0+ia0;x.r=ga0;});   // por mes: saldo inicial del mes + ingresos acumulados (verde) y gastos acumulados (rojo); saldo = verde − rojo
     if(RNG>0&&pts.length>RNG){pts=pts.slice(pts.length-RNG);}
     if(!pts.length){box.appendChild(el('div','cu-cargando','Sin datos para graficar.'));return;}
     var first=pts[0],last=pts[pts.length-1];var ent=0,sal=0;pts.forEach(function(x){ent+=x.e;sal+=x.o;});var dif=last.s-first.s;
     var kp=el('div','cu-kp');function k(t,v,cl){var b=el('div','cu-k');b.appendChild(el('small',null,t));b.appendChild(el('b',cl||null,v));kp.appendChild(b);}
     k('Saldo hoy',mny(last.s));k('Cambio en el periodo',(dif>=0?'+':'−')+'$'+thou(Math.abs(dif)),dif>=0?'pos':'neg');k('Entradas',mny(ent),'pos');k('Salidas',mny(sal),'neg');box.appendChild(kp);
     if(d.primer_mov&&String(d.fecha_saldo).slice(0,10)<String(d.primer_mov).slice(0,10)){var dd=(new Date(String(d.primer_mov).slice(0,10))-new Date(String(d.fecha_saldo).slice(0,10)))/86400000;if(dd>7){var av=el('div','cu-av');av.textContent='Tus movimientos empiezan el '+dmy(d.primer_mov)+', pero el saldo inicial es del '+dmy(d.fecha_saldo)+'. Para que la curva sea real, edita la cuenta (lápiz) y pon como saldo inicial el que tenías justo antes de tu primer movimiento, con esa fecha. Lo tomamos del extracto.';box.appendChild(av);}}
-    var W=760,H=250,pl=58,pr=14,pt=14,pb=28;var mn=Infinity,mx=-Infinity;pts.forEach(function(x){if(x.s<mn){mn=x.s;}if(x.s>mx){mx=x.s;}});if(mx===mn){mx+=1;mn-=1;}var pad=(mx-mn)*.12;mn-=pad;mx+=pad;
+    var W=760,H=250,pl=58,pr=14,pt=14,pb=28;var mn=Infinity,mx=-Infinity;mn=0;mx=0;pts.forEach(function(x){if(x.g<mn){mn=x.g;}if(x.r<mn){mn=x.r;}if(x.g>mx){mx=x.g;}if(x.r>mx){mx=x.r;}});if(mx===mn){mx+=1;mn-=1;}var pad=(mx-mn)*.12;mn-=pad;mx+=pad;
     function X(i){return pl+(pts.length===1?0:(i/(pts.length-1))*(W-pl-pr));}function Y(v){return pt+(1-(v-mn)/(mx-mn))*(H-pt-pb);}
     var ns='http://www.w3.org/2000/svg';var svg=document.createElementNS(ns,'svg');svg.setAttribute('viewBox','0 0 '+W+' '+H);svg.setAttribute('class','cu-svg');svg.setAttribute('role','img');svg.setAttribute('aria-label','Gráfica del saldo de '+(c.apodo||c.entidad));
     function sv(tag,at,txt){var e=document.createElementNS(ns,tag);for(var kk in at){e.setAttribute(kk,at[kk]);}if(txt!=null){e.textContent=txt;}svg.appendChild(e);return e;}
     var defs=sv('defs',{});var lg=document.createElementNS(ns,'linearGradient');lg.setAttribute('id','cu-ar');lg.setAttribute('x1','0');lg.setAttribute('y1','0');lg.setAttribute('x2','0');lg.setAttribute('y2','1');lg.innerHTML='<stop offset="0" stop-color="var(--vib)" stop-opacity=".38"/><stop offset="1" stop-color="var(--vib)" stop-opacity="0"/>';defs.appendChild(lg);
     for(var g=0;g<=4;g++){var v=mn+(mx-mn)*g/4,y=Y(v);sv('line',{x1:pl,x2:W-pr,y1:y,y2:y,class:'cu-gl'});sv('text',{x:pl-8,y:y+4,'text-anchor':'end',class:'cu-gx'},comp(v));}
     var nt=Math.min(5,pts.length);for(var t=0;t<nt;t++){var i=nt===1?0:Math.round(t*(pts.length-1)/(nt-1));sv('text',{x:X(i),y:H-8,'text-anchor':t===0?'start':(t===nt-1?'end':'middle'),class:'cu-gx'},dm(pts[i].f));}
-    var dl='',da='';pts.forEach(function(x,i){var px=X(i).toFixed(1),py=Y(x.s).toFixed(1);dl+=(i?' L':'M')+px+' '+py;});
+    var dl='',da='',dr='';pts.forEach(function(x,i){var px=X(i).toFixed(1);dl+=(i?' L':'M')+px+' '+Y(x.g).toFixed(1);dr+=(i?' L':'M')+px+' '+Y(x.r).toFixed(1);});
     da=dl+' L'+X(pts.length-1).toFixed(1)+' '+(H-pb)+' L'+X(0).toFixed(1)+' '+(H-pb)+' Z';
-    sv('path',{d:da,fill:'url(#cu-ar)'});sv('path',{d:dl,class:'cu-ln',fill:'none'});
-    var cr=sv('line',{x1:0,x2:0,y1:pt,y2:H-pb,class:'cu-cr',style:'display:none'});var dot=sv('circle',{r:5,class:'cu-dt',style:'display:none'});sv('circle',{cx:X(pts.length-1),cy:Y(last.s),r:4.5,class:'cu-dt'});
-    var wrap=el('div','cu-ch');wrap.appendChild(svg);var tip=el('div','cu-tp2');tip.style.display='none';wrap.appendChild(tip);box.appendChild(wrap);
+    sv('path',{d:da,fill:'url(#cu-ar)'});sv('path',{d:dl,class:'cu-ln',fill:'none'});sv('path',{d:dr,class:'cu-lr',fill:'none'});
+    var cr=sv('line',{x1:0,x2:0,y1:pt,y2:H-pb,class:'cu-cr',style:'display:none'});var dot=sv('circle',{r:5,class:'cu-dt',style:'display:none'});var dot2=sv('circle',{r:5,class:'cu-dr',style:'display:none'});sv('circle',{cx:X(pts.length-1),cy:Y(last.g),r:4.5,class:'cu-dt'});sv('circle',{cx:X(pts.length-1),cy:Y(last.r),r:4.5,class:'cu-dr'});
+    var wrap=el('div','cu-ch');wrap.appendChild(svg);var tip=el('div','cu-tp2');tip.style.display='none';wrap.appendChild(tip);box.appendChild(wrap);var lgd=el('div','cu-lg');var l1=el('span',null,'');var i1=el('i');i1.style.background='var(--brand)';l1.appendChild(i1);l1.appendChild(document.createTextNode('Saldo inicial del mes + ingresos acumulados'));var l2=el('span',null,'');var i2=el('i');i2.style.background='#ff6b6b';l2.appendChild(i2);l2.appendChild(document.createTextNode('Gastos acumulados del mes'));lgd.appendChild(l1);lgd.appendChild(l2);lgd.appendChild(el('span',null,'La distancia entre las dos líneas es tu saldo del día.'));box.appendChild(lgd);
     function mueve(ev){var rc=svg.getBoundingClientRect();var cx=(ev.touches?ev.touches[0].clientX:ev.clientX)-rc.left;var vx=cx/rc.width*W;var i=pts.length===1?0:Math.round((vx-pl)/(W-pl-pr)*(pts.length-1));if(i<0){i=0;}if(i>pts.length-1){i=pts.length-1;}var x=pts[i];
-      cr.setAttribute('x1',X(i));cr.setAttribute('x2',X(i));cr.style.display='';dot.setAttribute('cx',X(i));dot.setAttribute('cy',Y(x.s));dot.style.display='';
-      tip.textContent='';tip.appendChild(el('small',null,dmy(x.f)));tip.appendChild(el('b',null,mny(x.s)));if(x.e||x.o){tip.appendChild(el('span',null,(x.e?'+$'+thou(x.e)+' ':'')+(x.o?'−$'+thou(x.o):'')));}tip.style.display='';var px=X(i)/W*rc.width;tip.style.left=Math.min(Math.max(px,60),rc.width-60)+'px';}
-    function fuera(){cr.style.display='none';dot.style.display='none';tip.style.display='none';}
+      cr.setAttribute('x1',X(i));cr.setAttribute('x2',X(i));cr.style.display='';dot.setAttribute('cx',X(i));dot.setAttribute('cy',Y(x.g));dot.style.display='';dot2.setAttribute('cx',X(i));dot2.setAttribute('cy',Y(x.r));dot2.style.display='';
+      tip.textContent='';tip.appendChild(el('small',null,dmy(x.f)));tip.appendChild(el('b',null,'Saldo '+mny(x.g-x.r)));tip.appendChild(el('span',null,'Saldo inicial del mes '+mny(x.ini)));tip.appendChild(el('span',null,'+ Ingresos del mes '+mny(x.ia)));tip.appendChild(el('span',null,'− Gastos del mes '+mny(x.ga)));tip.style.display='';var px=X(i)/W*rc.width;tip.style.left=Math.min(Math.max(px,60),rc.width-60)+'px';}
+    function fuera(){cr.style.display='none';dot.style.display='none';dot2.style.display='none';tip.style.display='none';}
     svg.addEventListener('mousemove',mueve);svg.addEventListener('touchmove',mueve,{passive:true});svg.addEventListener('touchstart',mueve,{passive:true});svg.addEventListener('mouseleave',fuera);svg.addEventListener('touchend',fuera);
   }
   window.cuentasCarga=carga;
