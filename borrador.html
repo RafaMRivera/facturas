@@ -925,6 +925,7 @@ th:first-child,td:first-child{text-align:left}
 .k-nu{background:linear-gradient(135deg,#8A05BE,#4B0A75)}
 .k-cajasocial{background:linear-gradient(135deg,#0B5FA5,#06335C)}
 .k-uala{background:linear-gradient(135deg,#3B6BFF,#1A2F9E)}
+.ex-l{margin-top:10px;display:flex;flex-direction:column;gap:6px;max-height:34vh;overflow:auto}.ex-r{border:1px solid var(--line);border-radius:10px;padding:8px 10px;font-size:12.5px;line-height:1.35}.ex-r b{display:block;word-break:break-all}.ex-r.ok{border-color:#1f9d55}.ex-r.err{border-color:#d64545}.ex-r.run{border-color:var(--brand)}.ex-r.sk{opacity:.8}#ex-f{margin-top:10px;max-width:100%}
 .cu-sp{max-height:92vh;overflow:auto}
 .cu-f2>div{margin-bottom:2px}.cu-r2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
 .cu-ac{display:flex;align-items:center;gap:10px;margin-top:12px;font-weight:700;color:var(--text)}.cu-ac input{width:20px;height:20px;accent-color:var(--brand)}
@@ -2104,7 +2105,7 @@ try{if('serviceWorker' in navigator&&location.protocol==='https:'){window.addEve
   function num(t){var s=String(t==null?'':t).replace(/[^\d,.\-]/g,'');var neg=s.charAt(0)==='-';s=s.replace(/-/g,'');if(/,\d{1,2}$/.test(s)){s=s.replace(/\./g,'').replace(',','.');}else{s=s.replace(/[.,]/g,'');}var v=parseFloat(s);if(isNaN(v)){return 0;}return neg?-v:v;}
   function fechaTxt(f){if(!f){return '';}var p=String(f).slice(0,10).split('-');var M=['ene','feb','mar','abr','may','jun','jul','ago','sep','oct','nov','dic'];return Number(p[2])+' '+M[Number(p[1])-1]+' '+p[0];}
   var o=document.createElement('div');o.className='ovl';o.id='cuovl';
-  o.innerHTML='<div class="mdl"><div class="mh"><div><h3>Mis cuentas</h3><div class="sub2">Toca una tarjeta para ver cómo se mueve su saldo. El lápiz edita la cuenta; las cuentas se desactivan, no se borran.</div></div><button class="cu-back" id="cu-x" type="button" aria-label="Volver al tablero">← Tablero</button></div><div class="mb"><div class="amsg" id="cu-m"></div><div id="cu-t"></div><div id="cu-l" class="cu-grid"></div><div id="cu-pg" class="cu-pg"></div></div>'
+  o.innerHTML='<div class="mdl"><div class="mh"><div><h3>Mis cuentas</h3><div class="sub2">Toca una tarjeta para ver cómo se mueve su saldo. El lápiz edita la cuenta; las cuentas se desactivan, no se borran.</div></div><button class="cu-back" id="cu-ex" type="button" title="Leer un extracto en PDF y registrar lo que falte" style="margin-left:auto">⬆ Subir extracto</button><button class="cu-back" id="cu-x" type="button" aria-label="Volver al tablero" style="margin-left:8px">← Tablero</button></div><div class="mb"><div class="amsg" id="cu-m"></div><div id="cu-t"></div><div id="cu-l" class="cu-grid"></div><div id="cu-pg" class="cu-pg"></div></div>'
    +'<div class="fabw"><button class="fabp" id="cu-fab" type="button" aria-label="Agregar cuenta" title="Agregar cuenta"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg></button></div></div>'
    +'<div class="ctsh" id="cu-sh"><div class="ctsb" id="cu-sb"></div><div class="ctsp cu-sp"><div class="cth2"><b id="cu-tt">Agregar cuenta</b><button class="mx" id="cu-shx" type="button" aria-label="Cerrar">✕</button></div><div id="cu-pv" class="cu-pv"></div>'
    +'<div class="cu-f2"><div><label class="cl2" for="cu-en">Entidad</label><select id="cu-en"></select></div><div id="cu-otw" style="display:none"><label class="cl2" for="cu-ot">Nombre de la entidad</label><input type="text" id="cu-ot" maxlength="40" placeholder="Ej.: Banco Popular" autocomplete="off"></div>'
@@ -2155,6 +2156,51 @@ try{if('serviceWorker' in navigator&&location.protocol==='https:'){window.addEve
   $u('cu-fab').addEventListener('click',function(){abre(null);});$u('cu-shx').addEventListener('click',function(){hoja(false);});$u('cu-cn').addEventListener('click',function(){hoja(false);});$u('cu-sb').addEventListener('click',function(){hoja(false);});
   $u('cu-sv').addEventListener('click',function(){var d=leer();if(d.entidad.length<2){msg2('Escribe el nombre de la entidad.','err');return;}if(d.ultimos4&&!/^\d{4}$/.test(d.ultimos4)){msg2('Los últimos dígitos son 4 números.','err');return;}if(!d.fecha_saldo){msg2('Elige la fecha del saldo.','err');return;}
     var bt=$u('cu-sv');bt.disabled=true;msg2('Guardando…','ok');sb.rpc('app_cuenta_guardar',{p:d}).then(function(r){bt.disabled=false;if(r.error||!r.data||!r.data.ok){msg2(errTxt(r.error||{message:(r.data&&r.data.error)||''}),'err');return;}hoja(false);msg(edit?'Cuenta actualizada.':'Cuenta agregada.','ok');carga();},function(){bt.disabled=false;msg2('No pude conectar. Revisa tu conexión.','err');});});
+  /* ---------- Subir extracto a mano: la función lee el PDF, comprueba saldos y registra solo lo que no está ya por comprobante ---------- */
+  var EX=document.createElement('div');EX.className='ctsh';EX.id='ex-sh';
+  EX.innerHTML='<div class="ctsb" id="ex-sb"></div><div class="ctsp cu-sp"><div class="cth2"><b>Subir extracto</b><button class="mx" id="ex-x" type="button" aria-label="Cerrar">✕</button></div><div class="cu-f2"><div class="hint">Elige el PDF del extracto (puedes elegir varios). Se abre solo, se comprueba que los saldos cuadren y únicamente entonces se registra lo que no esté ya registrado por comprobante. Si lo subiste antes, no se duplica nada.</div><input type="file" id="ex-f" accept="application/pdf,.pdf" multiple><div class="ex-l" id="ex-l"></div></div><div class="amsg" id="ex-m"></div><div class="ctsa"><button class="btn" id="ex-cn" type="button">Cerrar</button><button class="btn pri" id="ex-go" type="button">Leer y registrar</button></div></div>';
+  o.appendChild(EX);
+  var EXBUSY=false;
+  function exMsg(t,k){var m=$u('ex-m');m.textContent=t||'';m.className='amsg'+(t?' '+(k||'err'):'');}
+  function exAbre(on){if(EXBUSY&&!on){return;}$u('ex-sh').classList.toggle('on',!!on);if(on){$u('ex-f').value='';$u('ex-l').textContent='';exMsg('');}}
+  function b64(buf){var u=new Uint8Array(buf),s='',i,ch=0x8000;for(i=0;i<u.length;i+=ch){s+=String.fromCharCode.apply(null,u.subarray(i,i+ch));}return btoa(s);}
+  function exFila(nombre){var d=el('div','ex-r run');d.appendChild(el('b',null,nombre));var t=el('span',null,'Leyendo…');d.appendChild(t);$u('ex-l').appendChild(d);return {d:d,t:t};}
+  function exFin(f,k,txt){f.d.className='ex-r '+k;f.t.textContent=txt;}
+  function exFalla(d){var c=(d&&d.chequeo||[]).filter(function(x){return x&&x.ok===false;}).map(function(x){return x.nombre;}).slice(0,3).join('; ');return c;}
+  function exTexto(d){
+    if(!d){return ['err','No recibí respuesta. Intenta de nuevo.'];}
+    if(d.ok&&d.descartado){return ['sk','Omitido: no es una de tus cuentas ('+(d.motivo||'cuenta no registrada')+').'];}
+    if(d.ok&&d.omitido){return ['sk','Omitido: es anterior a 2026.'];}
+    if(d.ok){var q=(d.banco||'')+(d.cuenta_ult4?' ····'+d.cuenta_ult4:'');return ['ok','Registrado'+(q?' · '+q:'')+(d.periodo_desde?' · '+fechaTxt(d.periodo_desde)+' a '+fechaTxt(d.periodo_hasta):'')+'. Nuevos: '+(d.nuevos||0)+' · ya estaban por comprobante: '+(d.confirmados||0)+' · ya registrados antes: '+(d.ya_estaban||0)+((d.fallos||0)?' · con error: '+d.fallos:'')+'.'];}
+    var e=String(d.error||'');
+    if(e==='NO_CUADRA'){var f=exFalla(d);return ['err','No cuadra el saldo, por eso no se registró nada.'+(f?' Falla: '+f+'.':'')];}
+    if(e==='CLAVE'||e==='SIN_CLAVE'){return ['err','No pude abrir el PDF: la clave guardada no sirve para este archivo.'];}
+    if(e==='BANCO'){return ['err','No reconocí de qué banco es este extracto.'];}
+    if(e==='CUENTA'){return ['err',d.detalle||'No encontré la cuenta de este extracto. Agrégala primero en «Nueva cuenta».'];}
+    if(e==='SESION'||e==='TOKEN'){return ['err','Tu sesión se cerró. Vuelve a entrar.'];}
+    if(e==='PDF'){return ['err','El archivo no parece un PDF válido.'];}
+    return ['err',(d.detalle||e||'No se pudo registrar.')];}
+  function exUno(file){
+    var f=exFila(file.name);
+    if(!/\.pdf$/i.test(file.name)&&file.type!=='application/pdf'){exFin(f,'err','No es un PDF.');return Promise.resolve(false);}
+    if(file.size>8*1024*1024){exFin(f,'err','Pesa más de 8 MB.');return Promise.resolve(false);}
+    return new Promise(function(res){var fr=new FileReader();fr.onerror=function(){res(null);};fr.onload=function(){res(fr.result);};fr.readAsArrayBuffer(file);}).then(function(buf){
+      if(!buf){exFin(f,'err','No pude leer el archivo.');return false;}
+      return sb.functions.invoke('smart-handler',{body:{pdf_base64:b64(buf),nombre:file.name}}).then(function(r){
+        if(r.error&&r.error.context&&typeof r.error.context.json==='function'){return r.error.context.json().then(function(j){return j;},function(){return null;});}
+        if(r.error){return {ok:false,error:'RED',detalle:'No pude conectar con el lector. Revisa que la función esté desplegada.'};}
+        return r.data;
+      }).then(function(d){var t=exTexto(d);exFin(f,t[0],t[1]);return !!(d&&d.ok&&!d.descartado&&!d.omitido);},function(){exFin(f,'err','No pude conectar. Revisa tu conexión.');return false;});});}
+  $u('cu-ex').addEventListener('click',function(){exAbre(true);});
+  $u('ex-x').addEventListener('click',function(){exAbre(false);});$u('ex-cn').addEventListener('click',function(){exAbre(false);});$u('ex-sb').addEventListener('click',function(){exAbre(false);});
+  $u('ex-go').addEventListener('click',function(){
+    var fs=$u('ex-f').files;if(!fs||!fs.length){exMsg('Primero elige uno o más PDF.');return;}
+    if(EXBUSY){return;}EXBUSY=true;var go=$u('ex-go');go.disabled=true;exMsg('Procesando… puede tardar unos segundos por archivo.','ok');$u('ex-l').textContent='';
+    var lista=Array.prototype.slice.call(fs),hechos=0;
+    lista.reduce(function(p,file){return p.then(function(){return exUno(file).then(function(ok){if(ok){hechos++;}});});},Promise.resolve()).then(function(){
+      EXBUSY=false;go.disabled=false;$u('ex-f').value='';
+      exMsg(hechos?('Listo: '+hechos+' extracto(s) registrado(s). Ya se actualizaron tus saldos.'):'Terminé. Revisa el detalle de cada archivo.',hechos?'ok':'err');
+      if(hechos){carga();}});});
   $u('cu-x').addEventListener('click',cierra);o.addEventListener('click',function(e){if(e.target===o){cierra();}});
   document.getElementById('b-cta').addEventListener('click',function(){o.style.display='flex';o.scrollTop=0;msg('');if(window.__railSet){window.__railSet('rl-cta');}carga();});
 
@@ -2184,7 +2230,7 @@ try{if('serviceWorker' in navigator&&location.protocol==='https:'){window.addEve
     rows.slice(0,120).forEach(function(m){var mes=String(m.fecha).slice(0,7);if(mes!==gr){gr=mes;ml.appendChild(el('div','cu-mm',MESC[Number(mes.slice(5))-1].toUpperCase()+' '+mes.slice(0,4)));}
       var r=el('div','cu-mr');var d=el('div','cu-md');d.appendChild(el('b',null,String(Number(String(m.fecha).slice(8,10)))));d.appendChild(el('small',null,MESC[Number(String(m.fecha).slice(5,7))-1]));r.appendChild(d);
       var mid=el('div','cu-mt');mid.appendChild(el('span','cu-mn',m.tercero||'(sin tercero)'));var sub=el('span','cu-ms');
-      var tag=null;if(m.clase==='TRANSFERENCIA'){tag=['bd-t',m.cuenta_destino_id===c.id?'Traslado recibido':'Traslado enviado'];}else if(m.estado==='REVISAR'){tag=['bd-r','Por revisar'];}else if(m.estado!=='OK'){tag=['bd-p','Por clasificar'];}
+      var tag=null;if(m.estado==='PEND_IDENTIFICAR'){tag=['bd-p',m.cuenta_destino_id===c.id?'Ingreso pendiente por identificar':'Salida pendiente por identificar'];}else if(m.clase==='TRANSFERENCIA'){tag=['bd-t',m.cuenta_destino_id===c.id?'Traslado recibido':'Traslado enviado'];}else if(m.estado==='REVISAR'){tag=['bd-r','Por revisar'];}else if(m.estado!=='OK'){tag=['bd-p','Por clasificar'];}
       if(tag){sub.appendChild(el('i','bd '+tag[0],tag[1]));}else{sub.appendChild(el('span',null,m.clase==='GASTO'?((m.categoria?m.categoria+' · ':'')+(m.subcategoria||'')):(m.fuente_ingreso||'')));}
       if(m.descripcion&&!tag){}
       mid.appendChild(sub);r.appendChild(mid);
