@@ -896,6 +896,41 @@ th:first-child,td:first-child{text-align:left}
 .cl2{display:block;margin:10px 0 5px;font-size:11px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
 .ctsp input,.ctsp select{width:100%;box-sizing:border-box;border:1px solid var(--line);background:var(--surface);color:var(--text);border-radius:12px;padding:12px;font-size:15px}
 .ctsa{display:flex;gap:10px;justify-content:flex-end;margin-top:14px}.ctsa .btn{padding:10px 18px;font-size:13px}
+/* ===== Cuentas: tarjetas virtuales ===== */
+#cuovl .mdl{max-width:720px}
+.cu-grid{display:grid;grid-template-columns:1fr;gap:16px;padding:4px 0 90px}@media(min-width:600px){.cu-grid{grid-template-columns:1fr 1fr}}
+.cu-w{border:0;background:none;padding:0;text-align:left;cursor:pointer;border-radius:18px;font:inherit;color:inherit}.cu-w:focus-visible{outline:3px solid var(--brand);outline-offset:3px}.cu-w:hover .cuc{transform:translateY(-2px)}
+.cu-tot{border:1px solid var(--line);background:var(--surface2);border-radius:14px;padding:12px 14px;margin-bottom:14px;display:flex;flex-direction:column;gap:2px}.cu-tot small{font-size:11px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}.cu-tot b{font-size:22px;color:var(--head)}.cu-tot span{font-size:11.5px;color:var(--muted)}
+.cu-vac{grid-column:1/-1;border:1px dashed var(--line);border-radius:14px;padding:22px 16px;text-align:center;display:flex;flex-direction:column;gap:6px}.cu-vac b{color:var(--head);font-size:15px}.cu-vac span{font-size:12.5px;color:var(--muted)}
+.cuc{position:relative;aspect-ratio:1.586/1;border-radius:18px;padding:14px 16px;display:flex;flex-direction:column;justify-content:space-between;overflow:hidden;color:#fff;background:linear-gradient(135deg,#0A5C36,#062B18);box-shadow:0 8px 22px rgba(4,33,15,.28);transition:transform .15s;--ink:#fff}
+.cuc.mini{max-width:340px;margin:0 auto 4px;box-shadow:0 6px 16px rgba(4,33,15,.25)}
+.cuc.off{filter:grayscale(1) opacity(.62)}
+.cu-top{display:flex;justify-content:space-between;align-items:center;position:relative;z-index:2}
+.cu-chip{display:inline-flex;align-items:center;justify-content:center;background:#fff;border-radius:10px;height:30px;min-width:30px;padding:0 8px;box-shadow:0 1px 3px rgba(0,0,0,.2)}.cu-chip img{height:20px;max-width:92px;object-fit:contain;display:block}.cu-chip b{font-size:11px;color:#111;font-weight:800}
+.cu-tp{font-size:11px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:var(--ink);opacity:.85}
+.cu-ap{position:relative;z-index:2;font-size:13px;font-weight:700;color:var(--ink);opacity:.95;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.cu-sd{position:relative;z-index:2;display:flex;flex-direction:column;gap:1px}.cu-sd small{font-size:10.5px;color:var(--ink);opacity:.8}.cu-sd b{font-size:24px;line-height:1.1;color:var(--ink);letter-spacing:-.01em}
+.cu-bt{position:relative;z-index:2;display:flex;justify-content:space-between;align-items:center}.cu-n{font:700 13px/1 var(--mono,monospace);letter-spacing:.12em;color:var(--ink)}
+.cu-mc{display:inline-flex}.cu-mc i{width:24px;height:24px;border-radius:50%;background:#EB001B}.cu-mc i+i{background:#F79E1B;margin-left:-9px;mix-blend-mode:multiply}
+.cu-vs{font:italic 900 19px/1 'Public Sans',sans-serif;letter-spacing:.02em;color:var(--ink)}
+.cu-off{position:absolute;top:44px;right:14px;z-index:3;background:rgba(0,0,0,.75);color:#fff;font-size:10.5px;font-weight:800;padding:3px 9px;border-radius:999px}
+.k-lulo{background:linear-gradient(135deg,#EAFF58,#D8F53A);--ink:#101010}.k-lulo .cu-chip{background:transparent;box-shadow:none}
+.k-dale{background:linear-gradient(180deg,#12164A 0,#12164A 48%,#F4F5F8 48%,#F4F5F8 100%);--ink:#12164A}.k-dale .cu-tp{color:#fff;background:rgba(18,22,74,.78);padding:3px 9px;border-radius:999px}.k-dale .cu-ap{color:#12164A}.k-dale .cu-sd,.k-dale .cu-bt{color:#12164A}
+.k-dale .cu-pat{position:absolute;top:0;right:0;width:58%;height:48%;background:radial-gradient(circle at 22% 52%,#F4B400 0 11%,#E63946 12% 36%,transparent 37%),radial-gradient(circle at 66% 24%,#F4B400 0 9%,#4CC9C9 10% 30%,transparent 31%),radial-gradient(circle at 88% 70%,#F4B400 0 9%,#E63946 10% 30%,transparent 31%);opacity:.95;-webkit-mask-image:linear-gradient(90deg,transparent 0,#000 38%);mask-image:linear-gradient(90deg,transparent 0,#000 38%)}
+.k-dale .cu-ap{margin-top:auto;margin-bottom:4px}
+.k-nequi{background:linear-gradient(135deg,#DA0081,#2A0A3F)}
+.k-daviplata{background:linear-gradient(135deg,#ED1C24,#9B1017)}
+.k-bancolombia{background:linear-gradient(135deg,#2B2B2B,#0E0E0E);--ink:#FDDA24}.k-bancolombia .cu-tp,.k-bancolombia .cu-ap{color:#fff}
+.k-davivienda{background:linear-gradient(135deg,#E30613,#8E0610)}
+.k-bbva{background:linear-gradient(135deg,#1464A5,#072146)}
+.k-nu{background:linear-gradient(135deg,#8A05BE,#4B0A75)}
+.k-cajasocial{background:linear-gradient(135deg,#0B5FA5,#06335C)}
+.k-uala{background:linear-gradient(135deg,#3B6BFF,#1A2F9E)}
+.cu-sp{max-height:92vh;overflow:auto}
+.cu-f2>div{margin-bottom:2px}.cu-r2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.cu-ac{display:flex;align-items:center;gap:10px;margin-top:12px;font-weight:700;color:var(--text)}.cu-ac input{width:20px;height:20px;accent-color:var(--brand)}
+.cu-pv{margin-bottom:6px}
+
 </style>
 </head>
 <body>
@@ -942,6 +977,7 @@ th:first-child,td:first-child{text-align:left}
       <span class="usr" id="u-mail"></span>
       <button class="ib" id="b-ref" title="Actualizar datos" aria-label="Actualizar datos"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 1 1-3-6.7"/><path d="M21 4v5h-5"/></svg></button>
       <button class="ib" id="b-theme" title="Cambiar entre modo claro y oscuro" aria-label="Cambiar tema"><svg class="lg-l" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg><svg class="lg-d" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M2 12h2M20 12h2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg></button>
+      <button class="ib" id="b-cta" title="Mis cuentas y saldos iniciales" aria-label="Cuentas"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="2.5" y="5" width="19" height="14" rx="2.5"/><path d="M2.5 10h19M6 15h4"/></svg>Cuentas</button>
       <button class="ib" id="b-cat" title="Administrar categorías y subcategorías" aria-label="Categorías"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg>Categorías</button>
       <button class="ib" id="b-out" title="Cerrar sesión"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><path d="M16 17l5-5-5-5"/><path d="M21 12H9"/></svg>Salir</button>
     </div>
@@ -1930,7 +1966,7 @@ try{if('serviceWorker' in navigator&&location.protocol==='https:'){window.addEve
 (function(){
   var C=[];var abierto={};var modo='c';var o=document.createElement('div');o.className='ovl';o.id='catovl';
   o.innerHTML='<div class="mdl"><div class="mh"><div><h3>Categorías</h3><div class="sub2">Toca una categoría para ver sus subcategorías. Desactivar solo la oculta al clasificar: lo ya registrado no cambia.</div></div><button class="mx" id="ct-x" aria-label="Cerrar">✕</button></div><div class="mb"><div class="amsg" id="ct-m"></div>'
-   +'<div class="srch"><input type="text" id="ct-q" placeholder="Buscar categoría o subcategoría" aria-label="Buscar"></div><div id="ct-l" style="padding-bottom:8px"></div>'
+   +'<div class="srch"><input type="text" id="ct-q" placeholder="Buscar categoría o subcategoría" aria-label="Buscar"></div><div id="ct-l" style="padding-bottom:104px"></div>'
    +'<details class="lkd"><summary>Seguridad de la sesión</summary><div class="lkrow"><span>Bloquear la app tras</span><select id="ct-lk"><option value="5">5 minutos</option><option value="15">15 minutos</option><option value="30">30 minutos</option><option value="60">1 hora</option><option value="0">Nunca</option></select><span>sin usarla</span></div></details></div>'
    +'<div class="fabw"><button class="fabp" id="ct-fab" type="button" aria-label="Crear categoría o subcategoría" title="Crear"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg></button></div></div>'
    +'<div class="ctsh" id="ct-sh"><div class="ctsb" id="ct-sb"></div><div class="ctsp"><div class="cth2"><b>Crear nuevo</b><button class="mx" id="ct-shx" type="button" aria-label="Cerrar">✕</button></div>'
@@ -1975,6 +2011,70 @@ try{if('serviceWorker' in navigator&&location.protocol==='https:'){window.addEve
   document.getElementById('b-cat').addEventListener('click',function(){o.style.display='flex';document.body.style.overflow='hidden';msg('');$c('ct-q').value='';try{$c('ct-lk').value=String(window.getLockMin());if($c('ct-lk').value!==String(window.getLockMin())){$c('ct-lk').value='15';}}catch(e){}carga();});
   window.catCarga=function(){return window.__subActivas?Promise.resolve(true):carga();};
   window.catRefresca=carga;
+})();
+
+/* ===== Cuentas: tarjetas virtuales con saldo inicial (entidad, tipo, últimos 4, franquicia). Los saldos se moverán con los movimientos en la siguiente fase ===== */
+(function(){
+  var LB='https://raw.githubusercontent.com/RafaelMRivera/fincash-logos/main/';
+  var ENT=[{k:'lulo',n:'Lulo Bank',l:'logo_lulobank.png',f:'MASTERCARD'},{k:'dale',n:'Dale!',l:'logo_dale.png',f:'VISA'},{k:'nequi',n:'Nequi',l:'logo_nequi.png',f:'NINGUNA'},{k:'daviplata',n:'Daviplata',l:'logo_daviplata.png',f:'NINGUNA'},{k:'bancolombia',n:'Bancolombia',l:'logo_bancolombia.png',f:'NINGUNA'},{k:'davivienda',n:'Davivienda',l:'logo_davivienda.png',f:'NINGUNA'},{k:'bbva',n:'BBVA',l:'logo_bbva.png',f:'NINGUNA'},{k:'nu',n:'Nu',l:'logo_nubank.png',f:'NINGUNA'},{k:'cajasocial',n:'Banco Caja Social',l:'logo_bancocajasocial.png',f:'NINGUNA'},{k:'uala',n:'Ualá',l:'logo_uala.png',f:'NINGUNA'}];
+  var TIPO={AHORROS:'Ahorros',CORRIENTE:'Corriente',BILLETERA:'Billetera',TARJETA_CREDITO:'Tarjeta de crédito'};
+  var L=[];var edit=null;
+  function $u(i){return document.getElementById(i);}
+  function entDe(t){var n=normT(t);if(/lulo/.test(n)){return ENT[0];}if(/\bdale\b/.test(n)){return ENT[1];}if(/nequi/.test(n)){return ENT[2];}if(/daviplata/.test(n)){return ENT[3];}if(/bancolombia/.test(n)){return ENT[4];}if(/davivienda/.test(n)){return ENT[5];}if(/bbva/.test(n)){return ENT[6];}if(/^nu\b|nubank/.test(n)){return ENT[7];}if(/caja social/.test(n)){return ENT[8];}if(/uala/.test(n)){return ENT[9];}return null;}
+  function num(t){var s=String(t==null?'':t).replace(/[^\d,.\-]/g,'');var neg=s.charAt(0)==='-';s=s.replace(/-/g,'');if(/,\d{1,2}$/.test(s)){s=s.replace(/\./g,'').replace(',','.');}else{s=s.replace(/[.,]/g,'');}var v=parseFloat(s);if(isNaN(v)){return 0;}return neg?-v:v;}
+  function fechaTxt(f){if(!f){return '';}var p=String(f).slice(0,10).split('-');var M=['ene','feb','mar','abr','may','jun','jul','ago','sep','oct','nov','dic'];return Number(p[2])+' '+M[Number(p[1])-1]+' '+p[0];}
+  var o=document.createElement('div');o.className='ovl';o.id='cuovl';
+  o.innerHTML='<div class="mdl"><div class="mh"><div><h3>Mis cuentas</h3><div class="sub2">Tus cuentas, billeteras y tarjetas con el saldo desde el que llevas el control. Se desactivan, no se borran.</div></div><button class="mx" id="cu-x" aria-label="Cerrar">✕</button></div><div class="mb"><div class="amsg" id="cu-m"></div><div id="cu-t"></div><div id="cu-l" class="cu-grid"></div></div>'
+   +'<div class="fabw"><button class="fabp" id="cu-fab" type="button" aria-label="Agregar cuenta" title="Agregar cuenta"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg></button></div></div>'
+   +'<div class="ctsh" id="cu-sh"><div class="ctsb" id="cu-sb"></div><div class="ctsp cu-sp"><div class="cth2"><b id="cu-tt">Agregar cuenta</b><button class="mx" id="cu-shx" type="button" aria-label="Cerrar">✕</button></div><div id="cu-pv" class="cu-pv"></div>'
+   +'<div class="cu-f2"><div><label class="cl2" for="cu-en">Entidad</label><select id="cu-en"></select></div><div id="cu-otw" style="display:none"><label class="cl2" for="cu-ot">Nombre de la entidad</label><input type="text" id="cu-ot" maxlength="40" placeholder="Ej.: Banco Popular" autocomplete="off"></div>'
+   +'<div><label class="cl2" for="cu-tp">Tipo</label><select id="cu-tp"><option value="AHORROS">Ahorros</option><option value="CORRIENTE">Corriente</option><option value="BILLETERA">Billetera / depósito de bajo monto</option><option value="TARJETA_CREDITO">Tarjeta de crédito</option></select></div>'
+   +'<div><label class="cl2" for="cu-ap">Apodo (opcional)</label><input type="text" id="cu-ap" maxlength="30" placeholder="Ej.: Ahorros del hogar" autocomplete="off"></div>'
+   +'<div class="cu-r2"><div><label class="cl2" for="cu-u4">Últimos 4 dígitos</label><input type="text" id="cu-u4" inputmode="numeric" maxlength="4" placeholder="1234" autocomplete="off"></div><div><label class="cl2" for="cu-fr">Franquicia</label><select id="cu-fr"><option value="NINGUNA">Ninguna</option><option value="VISA">Visa</option><option value="MASTERCARD">Mastercard</option></select></div></div>'
+   +'<div><label class="cl2" for="cu-od">Otros 4 dígitos que salen en los correos (tarjeta, llave)</label><input type="text" id="cu-od" inputmode="numeric" maxlength="40" placeholder="Ej.: 3039" autocomplete="off"></div>'
+   +'<div class="cu-r2"><div><label class="cl2" for="cu-sd" id="cu-sdl">Saldo inicial ($)</label><input type="text" id="cu-sd" inputmode="decimal" placeholder="0" autocomplete="off"></div><div><label class="cl2" for="cu-fe">Saldo al</label><input type="date" id="cu-fe"></div></div>'
+   +'<label class="cu-ac" id="cu-acw" style="display:none"><input type="checkbox" id="cu-ac" checked><span>Cuenta activa</span></label></div>'
+   +'<div class="amsg" id="cu-m2"></div><div class="ctsa"><button class="btn" id="cu-cn" type="button">Cancelar</button><button class="btn pri" id="cu-sv" type="button">Guardar</button></div></div></div>';
+  document.body.appendChild(o);
+  var sel=$u('cu-en');ENT.forEach(function(e){var op=document.createElement('option');op.value=e.k;op.textContent=e.n;sel.appendChild(op);});var oo=document.createElement('option');oo.value='otra';oo.textContent='Otra entidad…';sel.appendChild(oo);
+  function msg(t,k){var m=$u('cu-m');m.textContent=t||'';m.className='amsg'+(t?' '+(k||'err'):'');}
+  function msg2(t,k){var m=$u('cu-m2');m.textContent=t||'';m.className='amsg'+(t?' '+(k||'err'):'');}
+  function errTxt(e){var m=String((e&&e.message)||e||'');if(/app_cuenta|function|schema cache|cuentas_bancarias/i.test(m)){return 'Falta instalar el archivo SIMI_cuentas.sql en Supabase (SQL Editor > New query > pegar > Run).';}if(/YA_EXISTE/i.test(m)){return 'Ya tienes una cuenta igual (misma entidad, tipo y últimos 4 dígitos).';}if(/SIN_SESION/i.test(m)){return 'Tu sesión se cerró. Vuelve a entrar.';}return m||'No se pudo completar.';}
+  function cierra(){o.style.display='none';document.body.style.overflow='';hoja(false);}
+  function hoja(on){$u('cu-sh').classList.toggle('on',!!on);}
+  function marca(fr){if(fr==='MASTERCARD'){return '<span class="cu-mc"><i></i><i></i></span>';}if(fr==='VISA'){return '<span class="cu-vs">VISA</span>';}return '';}
+  function tarjeta(c,mini){var e=entDe(c.entidad);var k=e?e.k:'otra';var credito=c.tipo==='TARJETA_CREDITO';
+    var d=el('div','cuc k-'+k+(c.activa===false?' off':'')+(mini?' mini':''));
+    var top=el('div','cu-top');var chip=el('span','cu-chip');if(e){var im=document.createElement('img');im.alt=c.entidad;im.loading='lazy';im.src=LB+e.l;im.addEventListener('error',function(){chip.textContent='';chip.appendChild(el('b',null,c.entidad));});chip.appendChild(im);}else{chip.appendChild(el('b',null,c.entidad||'Entidad'));}top.appendChild(chip);
+    top.appendChild(el('span','cu-tp',TIPO[c.tipo]||c.tipo));d.appendChild(top);
+    if(k==='dale'){d.appendChild(el('div','cu-pat'));}
+    d.appendChild(el('div','cu-ap',c.apodo||c.entidad||''));
+    var sd=el('div','cu-sd');sd.appendChild(el('small',null,(credito?'Deuda inicial':'Saldo inicial')+(c.fecha_saldo?' · '+fechaTxt(c.fecha_saldo):'')));sd.appendChild(el('b',null,(Number(c.saldo_inicial)<0?'−':'')+'$'+thou(c.saldo_inicial)));d.appendChild(sd);
+    var bt=el('div','cu-bt');bt.appendChild(el('span','cu-n',c.ultimos4?'•••• '+c.ultimos4:'•••• ····'));var mk=el('span','cu-mk');mk.innerHTML=marca(c.franquicia);bt.appendChild(mk);d.appendChild(bt);
+    if(c.activa===false&&!mini){d.appendChild(el('span','cu-off','Desactivada'));}
+    return d;}
+  function carga(){return sb.rpc('app_cuentas_listar').then(function(r){if(r.error||!r.data){msg(errTxt(r.error),'err');return false;}L=r.data.cuentas||[];pinta();return true;},function(){msg('No pude conectar. Revisa tu conexión.','err');return false;});}
+  function pinta(){var T=$u('cu-t');T.textContent='';var G=$u('cu-l');G.textContent='';var act=L.filter(function(c){return c.activa;});var tot=0;act.forEach(function(c){tot+=(c.tipo==='TARJETA_CREDITO'?-1:1)*Number(c.saldo_inicial||0);});
+    if(!L.length){var v=el('div','cu-vac');v.appendChild(el('b',null,'Aún no tienes cuentas'));v.appendChild(el('span',null,'Toca el botón + para agregar la primera: elige la entidad, escribe los últimos 4 dígitos y el saldo con el que quieres empezar.'));G.appendChild(v);return;}
+    var h=el('div','cu-tot');h.appendChild(el('small',null,'Saldo inicial de tus cuentas activas'));h.appendChild(el('b',null,(tot<0?'−':'')+'$'+thou(tot)+' (COP)'));h.appendChild(el('span',null,act.length+' cuenta'+(act.length===1?'':'s')+' activa'+(act.length===1?'':'s')+(L.some(function(c){return c.activa&&c.tipo==='TARJETA_CREDITO';})?' · las tarjetas de crédito restan (deuda)':'')+'. El saldo actual se calculará con los movimientos de tus correos y extractos.'));T.appendChild(h);
+    L.forEach(function(c){var w=el('button','cu-w');w.type='button';w.setAttribute('aria-label','Editar '+(c.apodo||c.entidad));w.appendChild(tarjeta(c,false));w.addEventListener('click',function(){abre(c);});G.appendChild(w);});}
+  function leer(){var k=sel.value;var e=null;ENT.forEach(function(x){if(x.k===k){e=x;}});var nombre=e?e.n:btrim($u('cu-ot').value);return {id:edit?edit.id:null,entidad:nombre,tipo:$u('cu-tp').value,apodo:btrim($u('cu-ap').value),ultimos4:btrim($u('cu-u4').value),otros_digitos:btrim($u('cu-od').value).split(/[^0-9]+/).filter(function(x){return /^\d{4}$/.test(x);}),franquicia:$u('cu-fr').value,saldo_inicial:num($u('cu-sd').value),fecha_saldo:$u('cu-fe').value,activa:$u('cu-ac').checked};}
+  function btrim(t){return String(t||'').replace(/^\s+|\s+$/g,'');}
+  function vista(){var d=leer();var c={entidad:d.entidad||'Entidad',tipo:d.tipo,apodo:d.apodo,ultimos4:/^\d{4}$/.test(d.ultimos4)?d.ultimos4:'',franquicia:d.franquicia,saldo_inicial:d.saldo_inicial,fecha_saldo:d.fecha_saldo,activa:true};var pv=$u('cu-pv');pv.textContent='';pv.appendChild(tarjeta(c,true));$u('cu-sdl').textContent=d.tipo==='TARJETA_CREDITO'?'Deuda inicial ($)':'Saldo inicial ($)';}
+  function abre(c){edit=c||null;msg2('');$u('cu-tt').textContent=c?'Editar cuenta':'Agregar cuenta';$u('cu-acw').style.display=c?'flex':'none';var e=c?entDe(c.entidad):null;
+    sel.value=c?(e?e.k:'otra'):'lulo';$u('cu-otw').style.display=sel.value==='otra'?'block':'none';$u('cu-ot').value=(c&&!e)?c.entidad:'';
+    $u('cu-tp').value=c?c.tipo:'AHORROS';$u('cu-ap').value=c&&c.apodo?c.apodo:'';$u('cu-u4').value=c&&c.ultimos4?c.ultimos4:'';$u('cu-od').value=c&&c.otros_digitos?c.otros_digitos.join(', '):'';
+    var ent0=null;ENT.forEach(function(x){if(x.k===sel.value){ent0=x;}});$u('cu-fr').value=c?c.franquicia:(ent0?ent0.f:'NINGUNA');
+    $u('cu-sd').value=c?String(Math.round(Number(c.saldo_inicial))):'';$u('cu-fe').value=c&&c.fecha_saldo?String(c.fecha_saldo).slice(0,10):new Date().toISOString().slice(0,10);$u('cu-ac').checked=c?c.activa!==false:true;vista();hoja(true);}
+  sel.addEventListener('change',function(){$u('cu-otw').style.display=sel.value==='otra'?'block':'none';var e=null;ENT.forEach(function(x){if(x.k===sel.value){e=x;}});if(!edit&&e){$u('cu-fr').value=e.f;}vista();});
+  ['cu-ot','cu-tp','cu-ap','cu-u4','cu-od','cu-fr','cu-sd','cu-fe'].forEach(function(i){$u(i).addEventListener('input',vista);$u(i).addEventListener('change',vista);});
+  $u('cu-u4').addEventListener('input',function(){this.value=this.value.replace(/\D/g,'').slice(0,4);});
+  $u('cu-fab').addEventListener('click',function(){abre(null);});$u('cu-shx').addEventListener('click',function(){hoja(false);});$u('cu-cn').addEventListener('click',function(){hoja(false);});$u('cu-sb').addEventListener('click',function(){hoja(false);});
+  $u('cu-sv').addEventListener('click',function(){var d=leer();if(d.entidad.length<2){msg2('Escribe el nombre de la entidad.','err');return;}if(d.ultimos4&&!/^\d{4}$/.test(d.ultimos4)){msg2('Los últimos dígitos son 4 números.','err');return;}if(!d.fecha_saldo){msg2('Elige la fecha del saldo.','err');return;}
+    var bt=$u('cu-sv');bt.disabled=true;msg2('Guardando…','ok');sb.rpc('app_cuenta_guardar',{p:d}).then(function(r){bt.disabled=false;if(r.error||!r.data||!r.data.ok){msg2(errTxt(r.error||{message:(r.data&&r.data.error)||''}),'err');return;}hoja(false);msg(edit?'Cuenta actualizada.':'Cuenta agregada.','ok');carga();},function(){bt.disabled=false;msg2('No pude conectar. Revisa tu conexión.','err');});});
+  $u('cu-x').addEventListener('click',cierra);o.addEventListener('click',function(e){if(e.target===o){cierra();}});
+  document.getElementById('b-cta').addEventListener('click',function(){o.style.display='flex';document.body.style.overflow='hidden';msg('');carga();});
+  window.cuentasCarga=carga;
 })();
 
 /* Ítems pendientes por clasificar: se asignan a mano y se guarda en Supabase */
