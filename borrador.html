@@ -2251,18 +2251,42 @@ try{if('serviceWorker' in navigator&&location.protocol==='https:'){window.addEve
       if(tag){sub.appendChild(el('i','bd '+tag[0],tag[1]));}else{sub.appendChild(el('span',null,m.clase==='GASTO'?((m.categoria?m.categoria+' · ':'')+(m.subcategoria||'')):(m.fuente_ingreso||'')));}
       mid.appendChild(sub);r.appendChild(mid);
       var ent=(m.clase==='INGRESO')||(m.clase==='TRANSFERENCIA'&&m.cuenta_destino_id===c.id);var v=el('div','cu-mv');v.appendChild(el('b',ent?'pos':'neg',(ent?'+':'−')+'$'+thou(Number(m.valor))));
-      var ac=el('div','cu-acts');var fe=el('button','cu-fe'+(m.con_factura?' on':' sin'),m.con_factura?'Con F.E':'Sin F.E');fe.type='button';fe.title=m.con_factura?'Ver la factura electrónica de este pago':'Este pago aún no tiene factura electrónica asociada';fe.addEventListener('click',function(){feAbre(m,ent);});ac.appendChild(fe);
+      var ac=el('div','cu-acts');var fe=el('button','cu-fe'+(m.con_factura?' on':' sin'),m.con_factura?'Con F.E':'Sin F.E');fe.type='button';fe.title=m.con_factura?'Ver la factura electrónica de este pago':'Este pago aún no tiene factura electrónica asociada';fe.addEventListener('click',function(){feAbre(m,ent,fe);});ac.appendChild(fe);
       if(m.pdf_url){var a=document.createElement('a');a.href=m.pdf_url;a.target='_blank';a.rel='noopener';a.className='cu-pdf';a.title='Ver el comprobante en PDF';a.textContent='PDF';ac.appendChild(a);}
       v.appendChild(ac);r.appendChild(v);ml.appendChild(r);});}
-  /* ---------- Ventana de la factura electrónica de un pago (la integración con las facturas viene en la siguiente fase) ---------- */
+  /* ---------- Ventana de la factura electrónica de un pago: detalle de la factura unida o candidatas para elegir ---------- */
   var FE=document.createElement('div');FE.className='ctsh';FE.id='fe-sh';
   FE.innerHTML='<div class="ctsb" id="fe-sb"></div><div class="ctsp cu-sp"><div class="cth2"><b>Factura electrónica</b><button class="mx" id="fe-x" type="button" aria-label="Cerrar">✕</button></div><div class="cu-f2"><div id="fe-r" class="ex-r"></div><div id="fe-t" class="hint" style="margin-top:10px"></div></div><div class="ctsa"><button class="btn pri" id="fe-cn" type="button">Cerrar</button></div></div>';
   o.appendChild(FE);
   function feCierra(){$u('fe-sh').classList.remove('on');}
   $u('fe-x').addEventListener('click',feCierra);$u('fe-cn').addEventListener('click',feCierra);$u('fe-sb').addEventListener('click',feCierra);
-  function feAbre(m,ent){var r=$u('fe-r');r.textContent='';r.appendChild(el('b',null,m.tercero||'(sin tercero)'));var h=horaTxt(m.hora);r.appendChild(el('span',null,fechaTxt(m.fecha)+(h?' · '+h:'')+' · '+(ent?'+':'−')+'$'+thou(Number(m.valor))));
-    $u('fe-t').textContent=m.con_factura?'Este pago ya tiene una factura electrónica asociada. En la siguiente fase aquí verás el detalle: proveedor, CUFE, productos, IVA y categorías.':'Este pago todavía no tiene factura electrónica asociada. En la siguiente fase aquí verás las facturas candidatas (mismo valor, fecha y proveedor) para emparejarlas con un clic.';
-    $u('fe-sh').classList.add('on');}
+  function feBtn(b,on){if(!b){return;}b.className='cu-fe'+(on?' on':' sin');b.textContent=on?'Con F.E':'Sin F.E';}
+  function feAbre(m,ent,btn){var r=$u('fe-r');r.textContent='';r.appendChild(el('b',null,m.tercero||'(sin tercero)'));var h=horaTxt(m.hora);r.appendChild(el('span',null,fechaTxt(m.fecha)+(h?' · '+h:'')+' · '+(ent?'+':'−')+'$'+thou(Number(m.valor))));
+    var t=$u('fe-t');t.textContent='Buscando la factura…';$u('fe-sh').classList.add('on');
+    function pesos(v){return '$'+thou(Number(v)||0);}
+    function falla(x){var s=String((x.error&&x.error.message)||'');t.textContent=/function|schema cache|app_factura/i.test(s)?'Falta instalar el archivo SIMI_facturas.sql en Supabase.':'No pude consultar la factura. Intenta de nuevo.';}
+    function carga(){sb.rpc('app_factura_de_movimiento',{p_mov:m.id}).then(function(x){
+      if(x.error||!x.data||!x.data.ok){falla(x);return;}
+      t.textContent='';var fs=x.data.facturas||[];m.con_factura=fs.length>0;feBtn(btn,m.con_factura);
+      if(fs.length){fs.forEach(function(f){
+        var cd=el('div','ex-r');cd.style.marginTop='8px';
+        cd.appendChild(el('b',null,f.proveedor||'(proveedor)'));
+        cd.appendChild(el('span',null,'Factura '+(f.numero||'')+' · '+fechaTxt(f.fecha)+' · NIT '+(f.nit||'')));
+        cd.appendChild(el('span',null,'Total '+pesos(f.total)+' · Base '+pesos(f.base)+' · IVA '+pesos(f.iva)+(Number(f.impoconsumo)?' · Impoconsumo '+pesos(f.impoconsumo):'')));
+        (f.items||[]).forEach(function(i){var cat=[i.categoria,i.subcategoria].filter(Boolean).join(' › ');
+          var ln=el('span',null,'• '+(i.descripcion||'')+' ×'+(Number(i.cantidad)||1)+' — '+pesos(i.total)+(cat?' ('+cat+')':''));ln.style.display='block';cd.appendChild(ln);});
+        if(f.confianza==='MEDIA'){var av=el('span',null,'Unida por valor y fecha; el nombre del proveedor no coincide con el del pago. Verifícala.');av.style.display='block';av.style.color='#b45309';cd.appendChild(av);}
+        var q=el('button','btn',null);q.type='button';q.textContent='Quitar esta factura';q.style.marginTop='8px';
+        q.addEventListener('click',function(){q.disabled=true;sb.rpc('app_desvincular_factura',{p_mov:m.id,p_cufe:f.cufe}).then(function(){carga();});});
+        cd.appendChild(q);t.appendChild(cd);});}
+      else{var cs=x.data.candidatas||[];
+        t.appendChild(el('div',null,cs.length?'Este pago no tiene factura asociada. Estas facturas tienen el mismo valor; elige la correcta:':'Este pago no tiene factura electrónica asociada y no encontré ninguna con el mismo valor ('+pesos(m.valor)+') en los últimos 45 días.'));
+        cs.forEach(function(f){var cd=el('div','ex-r');cd.style.marginTop='8px';cd.appendChild(el('b',null,f.proveedor||'(proveedor)'));cd.appendChild(el('span',null,'Factura '+(f.numero||'')+' · '+fechaTxt(f.fecha)+' · '+pesos(f.total)));
+          var u=el('button','btn pri',null);u.type='button';u.textContent='Unir a este pago';u.style.marginTop='8px';
+          u.addEventListener('click',function(){u.disabled=true;sb.rpc('app_vincular_factura',{p_mov:m.id,p_cufe:f.cufe}).then(function(z){if(z.error||!z.data||!z.data.ok){t.textContent='No pude unirla'+(z.data&&z.data.error==='YA_UNIDA'?': esa factura ya está unida a otro pago.':'.');return;}carga();});});
+          cd.appendChild(u);t.appendChild(cd);});}
+    });}
+    carga();}
   function grafica(box,d,c){var pts=(d.puntos||[]).map(function(x){return {f:String(x.f).slice(0,10),s:Number(x.saldo),e:Number(x.ent),o:Number(x.sal)};});
     var mes0='',ini0=0,ia0=0,ga0=0;pts.forEach(function(x){var mk=x.f.slice(0,7);if(mk!==mes0){mes0=mk;ini0=x.s-x.e+x.o;ia0=0;ga0=0;}ia0+=x.e;ga0+=x.o;x.ini=ini0;x.ia=ia0;x.ga=ga0;x.g=ini0+ia0;x.r=ga0;});   // por mes: saldo inicial del mes + ingresos acumulados (verde) y gastos acumulados (rojo); saldo = verde − rojo
     if(RNG>0&&pts.length>RNG){pts=pts.slice(pts.length-RNG);}
