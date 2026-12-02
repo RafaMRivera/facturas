@@ -2303,7 +2303,8 @@ try{if('serviceWorker' in navigator&&location.protocol==='https:'){window.addEve
   o.appendChild(EX);
   var EXBUSY=false;
   function exMsg(t,k){var m=$u('ex-m');m.textContent=t||'';m.className='amsg'+(t?' '+(k||'err'):'');}
-  function exAbre(on){if(EXBUSY&&!on){return;}$u('ex-sh').classList.toggle('on',!!on);if(on){$u('ex-f').value='';$u('ex-l').textContent='';exMsg('');}}
+  function exAbre(on){if(EXBUSY&&!on){return;}$u('ex-sh').classList.toggle('on',!!on);if(on){$u('ex-f').value='';$u('ex-l').textContent='';exMsg('');exBtn('ini');}}
+  function exBtn(est){var go=$u('ex-go'),cn=$u('ex-cn');if(est==='ini'){go.style.display='';go.disabled=false;cn.disabled=true;cn.style.opacity='.45';}else if(est==='busy'){go.disabled=true;cn.disabled=true;cn.style.opacity='.45';}else{go.style.display='none';cn.disabled=false;cn.style.opacity='';}}
   function b64(buf){var u=new Uint8Array(buf),s='',i,ch=0x8000;for(i=0;i<u.length;i+=ch){s+=String.fromCharCode.apply(null,u.subarray(i,i+ch));}return btoa(s);}
   function exFila(nombre){var d=el('div','ex-r run');d.appendChild(el('b',null,nombre));var t=el('span',null,'Leyendo…');d.appendChild(t);$u('ex-l').appendChild(d);return {d:d,t:t};}
   function exFin(f,k,txt){f.d.className='ex-r '+k;f.t.textContent=txt;}
@@ -2312,9 +2313,9 @@ try{if('serviceWorker' in navigator&&location.protocol==='https:'){window.addEve
     if(!d){return ['err','No recibí respuesta. Intenta de nuevo.'];}
     if(d.ok&&d.descartado){return ['sk','Omitido: no es una de tus cuentas ('+(d.motivo||'cuenta no registrada')+').'];}
     if(d.ok&&d.omitido){return ['sk','Omitido: es anterior a 2026.'];}
-    if(d.ok){var q=(d.banco||'')+(d.cuenta_ult4?' ····'+d.cuenta_ult4:'');return ['ok','Registrado'+(q?' · '+q:'')+(d.periodo_desde?' · '+fechaTxt(d.periodo_desde)+' a '+fechaTxt(d.periodo_hasta):'')+(d.lineas_pdf===0?'. El extracto no trae movimientos (mes en $0)'+(d.fecha_extracto?' · el PDF dice «'+d.fecha_extracto+'»':'')+'. Líneas leídas en el PDF: 0':'. Líneas leídas en el PDF: '+(d.lineas_pdf!=null?d.lineas_pdf:'?'))+' · nuevos: '+(d.nuevos||0)+' · ya estaban por comprobante: '+(d.confirmados||0)+' · ya registrados antes: '+(d.ya_estaban||0)+((d.fallos||0)?' · con error: '+d.fallos:'')+'.'+(!d.version?' ⚠ La función de Supabase instalada es una versión ANTERIOR (no trae el contador de líneas ni guarda el PDF en Drive). Pega B5 en la función que usa la app.':'')+(d.drive?(d.drive.ok?(d.drive.ya_estaba?' El PDF ya estaba en Drive.':' PDF guardado en Drive como '+d.drive.nombre+'.'):(d.drive.error==='SIN_DRIVE'?'':' No pude guardar el PDF en Drive ('+(d.drive.detalle||d.drive.error)+').')):'')];}
+    if(d.ok){var q=(d.banco||'')+(d.cuenta_ult4?' ····'+d.cuenta_ult4:'');return ['ok','Registrado'+(q?' · '+q:'')+(d.periodo_desde?' · '+fechaTxt(d.periodo_desde)+' a '+fechaTxt(d.periodo_hasta):'')+(d.lineas_pdf===0?'. El extracto no trae movimientos (mes en $0)'+(d.fecha_extracto?' · el PDF dice «'+d.fecha_extracto+'»':'')+'. Líneas leídas en el PDF: 0':'. Líneas leídas en el PDF: '+(d.lineas_pdf!=null?d.lineas_pdf:'?'))+' · nuevos: '+(d.nuevos||0)+' · ya estaban por comprobante: '+(d.confirmados||0)+' · ya registrados antes: '+(d.ya_estaban||0)+((d.fallos||0)?' · con error: '+d.fallos:'')+'.'+(d.version?' [lector '+d.version+']':'')+(!d.version?' ⚠ La función de Supabase instalada es una versión ANTERIOR (no trae el contador de líneas ni guarda el PDF en Drive). Pega B8 en la función que usa la app.':'')+(d.drive?(d.drive.ok?(d.drive.ya_estaba?' El PDF ya estaba en Drive.':(d.drive.reemplazado?' PDF actualizado en Drive (reemplazó uno distinto con el mismo nombre): ':' PDF guardado en Drive como ')+d.drive.nombre+'.'):(d.drive.error==='SIN_DRIVE'?'':' No pude guardar el PDF en Drive ('+(d.drive.detalle||d.drive.error)+').')):'')];}
     var e=String(d.error||'');
-    if(e==='NO_CUADRA'){var f=exFalla(d);var av=(d&&d.avisos&&d.avisos.length)?String(d.avisos[0]):'';return ['err','No cuadra el saldo, por eso no se registró nada.'+(f?' Falla: '+f+'.':'')+(!f&&av?' Detalle: '+av+'.':'')];}
+    if(e==='NO_CUADRA'){var f=exFalla(d);var av=(d&&d.avisos&&d.avisos.length)?String(d.avisos[0]):'';return ['err','No cuadra el saldo, por eso no se registró nada.'+(f?' Falla: '+f+'.':'')+(!f&&av?' Detalle: '+av+'.':'')+((d.texto_inicio&&d.texto_inicio.length)?' Lo primero que leí del PDF: «'+d.texto_inicio.slice(0,10).join(' / ').slice(0,420)+'».':'')];}
     if(e==='CLAVE'||e==='SIN_CLAVE'){return ['err','No pude abrir el PDF: la clave guardada no sirve para este archivo.'];}
     if(e==='BANCO'){return ['err',d.detalle||'No reconocí de qué banco es este extracto.'];}
     if(e==='NO_EXTRACTO'){return ['err',d.detalle||'Este PDF no es un extracto bancario (parece un comprobante). Los comprobantes llegan solos por correo.'];}
@@ -2345,10 +2346,10 @@ try{if('serviceWorker' in navigator&&location.protocol==='https:'){window.addEve
   $u('ex-x').addEventListener('click',function(){exAbre(false);});$u('ex-cn').addEventListener('click',function(){exAbre(false);});$u('ex-sb').addEventListener('click',function(){exAbre(false);});
   $u('ex-go').addEventListener('click',function(){
     var fs=$u('ex-f').files;if(!fs||!fs.length){exMsg('Primero elige uno o más PDF.');return;}
-    if(EXBUSY){return;}EXBUSY=true;var go=$u('ex-go');go.disabled=true;exMsg('Procesando… puede tardar unos segundos por archivo.','ok');$u('ex-l').textContent='';
+    if(EXBUSY){return;}EXBUSY=true;var go=$u('ex-go');exBtn('busy');exMsg('Procesando… puede tardar unos segundos por archivo.','ok');$u('ex-l').textContent='';
     var lista=Array.prototype.slice.call(fs),hechos=0;
     lista.reduce(function(p,file){return p.then(function(){return exUno(file).then(function(ok){if(ok){hechos++;}});});},Promise.resolve()).then(function(){
-      EXBUSY=false;go.disabled=false;$u('ex-f').value='';
+      EXBUSY=false;exBtn('fin');$u('ex-f').value='';
       exMsg(hechos?('Listo: '+hechos+' extracto(s) registrado(s). Ya se actualizaron tus saldos.'):'Terminé. Revisa el detalle de cada archivo.',hechos?'ok':'err');
       if(hechos){carga();}});});
   $u('cu-x').addEventListener('click',cierra);o.addEventListener('click',function(e){if(e.target===o){cierra();}});
@@ -2375,7 +2376,8 @@ try{if('serviceWorker' in navigator&&location.protocol==='https:'){window.addEve
       function mkD(lbl){var l=document.createElement('label');l.appendChild(document.createTextNode(lbl+' '));var i=document.createElement('input');i.type='date';i.max=hoyS();l.appendChild(i);dr.appendChild(l);return i;}
       var fdI=mkD('Desde'),fhI=mkD('Hasta');var bHoy=el('button','cu-chip2','Hasta hoy');bHoy.type='button';bHoy.title='Volver a tomar siempre el día de hoy como fecha final';dr.appendChild(bHoy);rg.appendChild(dr);
       function sync(){var sr=SER[c.id];var R=rango(sr&&sr.puntos&&sr.puntos.length?String(sr.puntos[0].f).slice(0,10):null);fdI.value=R.S;fhI.value=R.E;rgl.textContent=(FD||FH)?('Del '+dmy(R.S)+' al '+dmy(R.E)+' · '+R.n+' días'+(FH?'':' (hasta hoy)')):rgTxt(RNG);inp.value=Math.min(360,Math.max(7,R.n));bHoy.style.display=FH?'':'none';}
-      function refresca(){sync();if(SER[c.id]){box.textContent='';grafica(box,SER[c.id],c);}}
+      function refresca(){sync();if(SER[c.id]){box.textContent='';grafica(box,SER[c.id],c);}recargaMov();}
+      function recargaMov(){var mlx=document.querySelector('.cu-ml');if(!mlx||c.id!==selId){return;}PAG={off:0,fin:false,cargando:false,gr:null};MOV=[];mlx.textContent='';mlx.appendChild(el('div','cu-cargando','Cargando movimientos…'));var sb2=document.getElementById('cu-mrg');if(sb2){var R=rango(null);sb2.textContent='Del '+dmy(R.S)+' al '+dmy(R.E)+' · los más recientes primero. El PDF es el comprobante guardado en tu Drive.';}cargaMas(c,mlx,c.id);}
       inp.addEventListener('change',function(){RNG=Number(inp.value);FD='';refresca();});
       fdI.addEventListener('change',function(){FD=fdI.value||'';refresca();});
       fhI.addEventListener('change',function(){var v=fhI.value;FH=(v&&v<hoyS())?v:'';refresca();});
@@ -2383,7 +2385,7 @@ try{if('serviceWorker' in navigator&&location.protocol==='https:'){window.addEve
       sync();
       hd.appendChild(rg);sec.appendChild(hd);
     var box=el('div','cu-gb');box.appendChild(el('div','cu-cargando','Cargando la gráfica…'));sec.appendChild(box);P.appendChild(sec);
-    var sm=el('section','cu-gr');var mh=el('div','cu-gh');var mt=el('div','cu-gt');mt.appendChild(el('b',null,'Movimientos de la cuenta'));mt.appendChild(el('small',null,'Los más recientes primero. El PDF es el comprobante guardado en tu Drive.'));mh.appendChild(mt);
+    var sm=el('section','cu-gr');var mh=el('div','cu-gh');var mt=el('div','cu-gt');mt.appendChild(el('b',null,'Movimientos de la cuenta'));(function(){var R=rango(null);var sm2=el('small',null,'Del '+dmy(R.S)+' al '+dmy(R.E)+' · los más recientes primero. El PDF es el comprobante guardado en tu Drive.');sm2.id='cu-mrg';mt.appendChild(sm2);})();mh.appendChild(mt);
     var fl=el('div','cu-chips');[['todos','Todos'],['GASTO','Gastos'],['INGRESO','Ingresos'],['TRANSFERENCIA','Traslados'],['pend','Por clasificar']].forEach(function(r){var b=el('button','cu-chip2'+(FIL===r[0]?' on':''),r[1]);b.type='button';b.addEventListener('click',function(){FIL=r[0];lista(c,ml);fl.querySelectorAll('.cu-chip2').forEach(function(x){x.classList.remove('on');});b.classList.add('on');});fl.appendChild(b);});mh.appendChild(fl);sm.appendChild(mh);
     var ml=el('div','cu-ml');ml.appendChild(el('div','cu-cargando','Cargando movimientos…'));sm.appendChild(ml);P.appendChild(sm);
     var pedido=c.id;
@@ -2398,7 +2400,7 @@ try{if('serviceWorker' in navigator&&location.protocol==='https:'){window.addEve
   function pie(ml,t){quitaPie(ml);ml.appendChild(el('div','cu-pie',t));}
   function quitaPie(ml){var x=ml.querySelector('.cu-pie');if(x){x.parentNode.removeChild(x);}var y=ml.querySelector('.cu-cargando');if(y){y.parentNode.removeChild(y);}}
   function cargaMas(c,ml,pedido){if(PAG.cargando||PAG.fin||pedido!==selId){return;}PAG.cargando=true;if(MOV.length){pie(ml,'Cargando más movimientos…');}
-    sb.rpc('app_movimientos_listar',{p:{cuenta_id:c.id,limite:PG,desplazar:PAG.off}}).then(function(r){PAG.cargando=false;if(pedido!==selId){return;}quitaPie(ml);
+    var RGm=rango(null);sb.rpc('app_movimientos_listar',{p:{cuenta_id:c.id,desde:RGm.S,hasta:RGm.E,limite:PG,desplazar:PAG.off}}).then(function(r){PAG.cargando=false;if(pedido!==selId){return;}quitaPie(ml);
       if(r.error||!r.data){PAG.fin=true;ml.appendChild(el('div','cu-cargando',/function|schema cache|app_movimientos/i.test(String((r.error&&r.error.message)||''))?'Falta instalar el archivo SIMI_movimientos.sql en Supabase.':'No pude cargar los movimientos.'));return;}
       var nu=r.data.movimientos||[];PAG.off+=nu.length;if(nu.length<PG){PAG.fin=true;}MOV=MOV.concat(nu);pintaFilas(c,ml,nu);
       if(!MOV.length){ml.appendChild(el('div','cu-cargando','Esta cuenta todavía no tiene movimientos. Llegarán solos desde tus comprobantes y extractos.'));return;}
