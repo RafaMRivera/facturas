@@ -1038,6 +1038,19 @@ th:first-child,td:first-child{text-align:left}
 .cu-gr{border:1px solid var(--line);background:var(--surface);border-radius:18px;padding:16px 18px;box-shadow:var(--shadow)}
 .cu-gh{display:flex;gap:12px;justify-content:space-between;align-items:flex-start;flex-wrap:wrap;margin-bottom:12px}
 .cu-gt{display:flex;flex-direction:column;gap:2px}.cu-gt b{font-size:15.5px;color:var(--head)}.cu-gt small{font-size:12px;color:var(--muted)}
+
+.cu-rs{display:grid!important;grid-template-columns:repeat(auto-fit,minmax(172px,1fr))!important;gap:10px;margin:10px 0 8px}
+.cu-kc{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:13px 15px;min-width:0;display:flex;flex-direction:column;gap:4px}
+.cu-kc small{color:var(--muted);font-size:12px;font-weight:700}.cu-kc>b{font-size:22px;line-height:1.15;letter-spacing:-.3px;overflow-wrap:anywhere}.cu-kc>b.neg{color:var(--red)}
+.cu-kc.k-ing{border-top:3px solid var(--chart-a)}.cu-kc.k-gas{border-top:3px solid var(--red)}.cu-kc.k-tra{border-top:3px solid #38bdf8}.cu-kc.k-ini,.cu-kc.k-fin{border-top:3px solid var(--muted)}
+.cu-kr{display:flex;flex-wrap:wrap;align-items:center;gap:6px;font-size:12px}.cu-pc{color:var(--muted);font-size:11.5px}
+.cu-pl{display:inline-block;border-radius:999px;padding:3px 9px;font-weight:800;font-size:12px}.cu-pl.ok{background:rgba(74,222,128,.18);color:#4ade80}.cu-pl.bad{background:rgba(248,113,113,.18);color:#f87171}.cu-pl.neu{background:rgba(148,163,184,.16);color:var(--muted)}
+.cu-kn{color:var(--muted);font-size:11.5px;line-height:1.35}.cu-ks{margin-top:auto;height:34px}.cu-ks svg{width:100%;height:34px;display:block}
+.cu-wf{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:12px 14px;margin:6px 0 10px}.cu-wf .cu-rh{margin-bottom:4px}
+.cu-rg{flex:1 1 280px;min-width:230px;max-width:440px}.cu-rgl{font-weight:800;font-size:13px;color:var(--head);margin-bottom:2px;text-align:right}
+.cu-rg input[type=range]{width:100%;accent-color:var(--fill);cursor:pointer;margin:2px 0}
+.cu-rgt{position:relative;height:16px;color:var(--muted);font-size:10.5px;font-weight:700}.cu-rgt span{position:absolute;transform:translateX(-50%);white-space:nowrap}.cu-rgt span:first-child{transform:none}.cu-rgt span:last-child{transform:translateX(-100%)}
+@media(max-width:700px){.cu-rs{grid-template-columns:repeat(2,1fr)!important}.cu-kc>b{font-size:21px}.cu-rg{max-width:none;flex-basis:100%}}
 .cu-chips{display:flex;gap:6px;flex-wrap:wrap}
 .cu-chip2{border:1px solid var(--line);background:var(--surface2);color:var(--muted);border-radius:999px;padding:6px 12px;font-weight:700;font-size:12px;cursor:pointer}.cu-chip2.on{background:var(--fill);color:var(--on-fill);border-color:var(--fill)}
 .cu-cargando{padding:22px 8px;text-align:center;color:var(--muted);font-size:13px}
@@ -2345,7 +2358,13 @@ try{if('serviceWorker' in navigator&&location.protocol==='https:'){window.addEve
   function cuentaSel(){var r=null;L.forEach(function(x){if(x.id===selId){r=x;}});return r;}
   function pagina(){var P=$u('cu-pg');P.textContent='';var c=cuentaSel();if(!c||VISTA!=='cuenta'){return;}
     var sec=el('section','cu-gr');var hd=el('div','cu-gh');var tt=el('div','zvh');tt.style.margin='0';tt.appendChild(el('div','l1','Cómo se mueve el saldo'));tt.appendChild(el('div','l2','Por día: saldo inicial + ingresos frente a gastos, y cómo cierra el saldo, en pesos colombianos (COP). El acumulado está en las tarjetas.'));tt.appendChild(el('div','l3',(c.apodo||c.entidad)+(c.ultimos4?' · •••• '+c.ultimos4:'')));hd.appendChild(tt);
-    var ch=el('div','cu-chips');[[30,'30 días'],[90,'90 días'],[0,'Todo']].forEach(function(r){var b=el('button','cu-chip2'+(RNG===r[0]?' on':''),r[1]);b.type='button';b.addEventListener('click',function(){RNG=r[0];pagina();});ch.appendChild(b);});hd.appendChild(ch);sec.appendChild(hd);
+    var rg=el('div','cu-rg');var rgl=el('div','cu-rgl');var inp=document.createElement('input');inp.type='range';inp.min=7;inp.max=360;inp.step=1;inp.value=(RNG>0?Math.min(360,Math.max(7,RNG)):360);inp.setAttribute('aria-label','Periodo que se muestra, de 1 semana a 360 días');
+      function rgTxt(v){v=Number(v);return v<=7?'Última semana':(v>=360?'Último año (360 días)':(v===30?'Último mes (30 días)':(v===90?'Últimos 3 meses (90 días)':(v===180?'Últimos 6 meses (180 días)':'Últimos '+v+' días'))));}
+      rgl.textContent=rgTxt(inp.value);rg.appendChild(rgl);rg.appendChild(inp);
+      var tks=el('div','cu-rgt');[[7,'7'],[30,'30'],[90,'90'],[180,'180'],[360,'360 días']].forEach(function(t){var sp=el('span',null,t[1]);sp.style.left=((t[0]-7)/353*100)+'%';tks.appendChild(sp);});rg.appendChild(tks);
+      inp.addEventListener('input',function(){var v=Number(inp.value);[7,30,90,180,360].forEach(function(t){if(Math.abs(v-t)<=3){v=t;}});inp.value=v;rgl.textContent=rgTxt(v);});
+      inp.addEventListener('change',function(){RNG=Number(inp.value);if(!SER[c.id]){return;}box.textContent='';grafica(box,SER[c.id],c);});
+      hd.appendChild(rg);sec.appendChild(hd);
     var box=el('div','cu-gb');box.appendChild(el('div','cu-cargando','Cargando la gráfica…'));sec.appendChild(box);P.appendChild(sec);
     var sm=el('section','cu-gr');var mh=el('div','cu-gh');var mt=el('div','cu-gt');mt.appendChild(el('b',null,'Movimientos de la cuenta'));mt.appendChild(el('small',null,'Los más recientes primero. El PDF es el comprobante guardado en tu Drive.'));mh.appendChild(mt);
     var fl=el('div','cu-chips');[['todos','Todos'],['GASTO','Gastos'],['INGRESO','Ingresos'],['TRANSFERENCIA','Traslados'],['pend','Por clasificar']].forEach(function(r){var b=el('button','cu-chip2'+(FIL===r[0]?' on':''),r[1]);b.type='button';b.addEventListener('click',function(){FIL=r[0];lista(c,ml);fl.querySelectorAll('.cu-chip2').forEach(function(x){x.classList.remove('on');});b.classList.add('on');});fl.appendChild(b);});mh.appendChild(fl);sm.appendChild(mh);
@@ -2480,7 +2499,7 @@ try{if('serviceWorker' in navigator&&location.protocol==='https:'){window.addEve
     var SEP=(d.puntos&&d.puntos.length&&d.puntos[0].ent_tr!==undefined);var all=(d.puntos||[]).map(function(x){var ti=Number(x.ent_tr||0),to=Number(x.sal_tr||0);return {f:String(x.f).slice(0,10),s:Number(x.saldo),e:Number(x.ent),o:Number(x.sal),ti:ti,to:to,ei:Number(x.ent)-ti,oi:Number(x.sal)-to};});
     var mes0='',ini0=0,ia0=0,ga0=0;all.forEach(function(x){var mk=x.f.slice(0,7);if(mk!==mes0){mes0=mk;ini0=x.s-x.e+x.o;ia0=0;ga0=0;}ia0+=x.e;ga0+=x.o;x.ini=ini0;x.ia=ia0;x.ga=ga0;x.g=ini0+ia0;x.r=ga0;});   // por mes: saldo inicial del mes + ingresos acumulados (verde) y gastos acumulados (rojo); saldo = verde − rojo
     var M=[];all.forEach(function(x){var mk=x.f.slice(0,7);var m=M.length&&M[M.length-1].m===mk?M[M.length-1]:null;if(!m){m={m:mk,e:0,o:0,ei:0,oi:0,ti:0,to:0,s:0};M.push(m);}m.e+=x.e;m.o+=x.o;m.ei+=x.ei;m.oi+=x.oi;m.ti+=x.ti;m.to+=x.to;m.s=x.s;});
-    var pts=all.slice();if(RNG>0&&pts.length>RNG){pts=pts.slice(pts.length-RNG);}
+    var pts=all.slice();var cutS='';if(RNG>0&&pts.length){var endT=Date.parse(pts[pts.length-1].f);cutS=new Date(endT-(RNG-1)*86400000).toISOString().slice(0,10);pts=pts.filter(function(x){return x.f>=cutS;});}
     if(!pts.length){box.appendChild(el('div','cu-cargando','Sin datos para graficar.'));return;}
     var first=pts[0],last=pts[pts.length-1];var ent=0,sal=0,tIn=0,tOut=0,mnP=pts[0];pts.forEach(function(x){ent+=x.ei;sal+=x.oi;tIn+=x.ti;tOut+=x.to;if(x.s<mnP.s){mnP=x;}});var dif=last.s-first.s;
     var hoy=new Date();var lastM=M[M.length-1];var hoyM=hoy.getFullYear()+'-'+('0'+(hoy.getMonth()+1)).slice(-2);var part=(lastM.m===hoyM)&&hoy.getDate()<new Date(hoy.getFullYear(),hoy.getMonth()+1,0).getDate();
@@ -2495,15 +2514,38 @@ try{if('serviceWorker' in navigator&&location.protocol==='https:'){window.addEve
     var nD=D.length;
     /* ---- Resumen simple (estilo del resumen del banco) ---- */
     var avgS=0;D.forEach(function(x){avgS+=x.s;});avgS=avgS/(D.length||1);
-    var rs=el('div','cu-rs');rs.appendChild(el('div','cu-rh','Resumen · del '+dmy(first.f)+' al '+dmy(last.f)));
-    function rc(span,lbl,val,subs,neg){var cd=el('div','cu-rc s'+span);cd.appendChild(el('small',null,lbl));if(val!=null){cd.appendChild(el('b',neg?'neg':null,val));}
-      if(subs){var sb2=el('div','sb');subs.forEach(function(r){var w=el('div');w.appendChild(el('small',null,r[0]));w.appendChild(el('strong',null,r[1]));sb2.appendChild(w);});cd.appendChild(sb2);}return cd;}
-    rs.appendChild(rc(2,'Saldo al inicio del periodo',ax(D[0].ini),null,D[0].ini<0));
-    rs.appendChild(rc(2,'Saldo promedio',ax(avgS),null,avgS<0));
-    rs.appendChild(rc(2,'Saldo al cierre',ax(last.s),null,last.s<0));
-    rs.appendChild(rc(3,'Ingresos',null,SEP?[['Operaciones',ax(ent)],['Traslados recibidos',ax(tIn)]]:[['Ingresos y traslados',ax(ent)]]));
-    rs.appendChild(rc(3,'Gastos',null,SEP?[['Operaciones',ax(sal)],['Traslados enviados',ax(tOut)]]:[['Gastos y traslados',ax(sal)]]));
-    var kp=rs;box.appendChild(kp);
+    /* periodo anterior de igual tamaño, para decir si subió o bajó */
+    var pv={ei:0,oi:0,ti:0,to:0},prevOK=false;
+    if(cutS){var pS0=new Date(Date.parse(cutS)-nD*86400000).toISOString().slice(0,10);prevOK=all.some(function(x){return x.f<cutS;});all.forEach(function(x){if(x.f>=pS0&&x.f<cutS){pv.ei+=x.ei;pv.oi+=x.oi;pv.ti+=x.ti;pv.to+=x.to;}});}
+    var rs=el('div','cu-rs');rs.appendChild(el('div','cu-rh','Resumen · del '+dmy(first.f)+' al '+dmy(last.f)+' · '+nD+' días'));
+    function spk(vals,sty){var n=vals.length;if(n<2){return '';}var w=170,h=34,lo=Math.min.apply(null,vals.concat(0)),hi=Math.max.apply(null,vals.concat(0));if(hi===lo){hi+=1;}var pts2=vals.map(function(v,i){return [(i/(n-1)*w).toFixed(1),(h-2-(v-lo)/(hi-lo)*(h-4)).toFixed(1)];});var ln=pts2.map(function(p,i){return (i?'L':'M')+p[0]+' '+p[1];}).join(' ');var y0=(h-2-(0-lo)/(hi-lo)*(h-4)).toFixed(1);return '<svg viewBox="0 0 '+w+' '+h+'" preserveAspectRatio="none" aria-hidden="true"><path d="'+ln+' L'+w+' '+y0+' L0 '+y0+' Z" style="'+sty.replace('stroke','fill')+';fill-opacity:.16;stroke:none"/><path d="'+ln+'" fill="none" style="'+sty+';stroke-width:2;stroke-linejoin:round;stroke-linecap:round" vector-effect="non-scaling-stroke"/></svg>';}
+    function pill(cur,prev,goodUp){var f=document.createDocumentFragment();if(!prevOK){f.appendChild(el('span','cu-pl neu','Sin periodo anterior para comparar'));return f;}if(!prev){f.appendChild(el('span','cu-pl neu','Antes: $0'));return f;}var p=(cur-prev)/Math.abs(prev)*100,flat=Math.abs(p)<0.5,up=p>=0;f.appendChild(el('span','cu-pl '+(flat?'neu':((up===goodUp)?'ok':'bad')),flat?'= igual que antes':(up?'▲ +':'▼ −')+Math.abs(p).toFixed(Math.abs(p)<10?1:0).replace('.',',')+'%'));f.appendChild(el('span','cu-pc',' frente a los '+nD+' días de antes'));return f;}
+    function kc(tone,lbl,val,neg,pl,note,spark){var cd=el('div','cu-kc '+tone);cd.appendChild(el('small',null,lbl));cd.appendChild(el('b',neg?'neg':null,val));if(pl){var r=el('div','cu-kr');r.appendChild(pl);cd.appendChild(r);}if(note){cd.appendChild(el('div','cu-kn',note));}if(spark){var sk=el('div','cu-ks');sk.insertAdjacentHTML('beforeend',spark);cd.appendChild(sk);}return cd;}
+    var dS=last.s-D[0].ini,dP=D[0].ini?dS/Math.abs(D[0].ini)*100:null;
+    var plS=document.createDocumentFragment();plS.appendChild(el('span','cu-pl '+(Math.abs(dS)<1?'neu':(dS>0?'ok':'bad')),(dS>=0?'▲ +':'▼ −')+'$'+thou(Math.abs(Math.round(dS)))+(dP!=null?' ('+(dP>=0?'+':'−')+Math.abs(dP).toFixed(Math.abs(dP)<10?1:0).replace('.',',')+'%)':'')));plS.appendChild(el('span','cu-pc',' desde el inicio'));
+    rs.appendChild(kc('k-ini','Saldo al inicio del periodo',ax(D[0].ini),D[0].ini<0,null,'Con esto empezaste el '+dmy(first.f)+'.',spk(D.map(function(x){return x.s;}),'stroke:var(--muted)')));
+    rs.appendChild(kc('k-fin','Saldo al cierre',ax(last.s),last.s<0,plS,'Saldo promedio del periodo: '+ax(avgS)+'.',null));
+    rs.appendChild(kc('k-ing','Ingresos',ax(ent),false,pill(ent,pv.ei,true),SEP?'Lo que recibiste de afuera. No incluye lo que pasaste entre tus cuentas.':'Incluye traslados entre tus cuentas.',spk(D.map(function(x){return x.ei;}),'stroke:var(--chart-a)')));
+    rs.appendChild(kc('k-gas','Gastos',ax(sal),false,pill(sal,pv.oi,false),SEP?'Lo que gastaste de verdad. No incluye traslados entre tus cuentas.':'Incluye traslados entre tus cuentas.',spk(D.map(function(x){return x.oi;}),'stroke:var(--red)')));
+    if(SEP){var tn=tIn-tOut;rs.appendChild(kc('k-tra','Traslados entre tus cuentas',(tn<0?'−':'')+'$'+thou(Math.abs(Math.round(tn))),false,null,'Recibiste '+ax(tIn)+' y enviaste '+ax(tOut)+'. No es ingreso ni gasto: es tu plata cambiando de cuenta.',spk(D.map(function(x){return x.t;}),'stroke:#38bdf8')));}
+    box.appendChild(rs);
+    /* ---- Puente del saldo: de dónde viene y a dónde se fue la plata del periodo ---- */
+    (function(){var wf=el('div','cu-wf');wf.appendChild(el('div','cu-rh','¿Cómo llegaste al saldo de hoy? (puente del periodo)'));
+      var steps=[['Inicio',D[0].ini,'t'],['+ Ingresos',ent,'d','var(--chart-a)']];steps.push(['− Gastos',-sal,'d','var(--red)']);if(SEP){steps.push(['± Traslados',tIn-tOut,'d','#38bdf8']);}steps.push(['Cierre',last.s,'t']);
+      var Wf=Math.max(300,box.clientWidth||700),Hf=190,pl2=10,pr2=10,pt2=26,pb2=34,run=0,lv=[];
+      steps.forEach(function(st,i){if(st[2]==='t'){lv.push([0,st[1]]);run=st[1];}else{lv.push([run,run+st[1]]);run+=st[1];}});
+      var lo=0,hi=0;lv.forEach(function(p){lo=Math.min(lo,p[0],p[1]);hi=Math.max(hi,p[0],p[1]);});if(hi===lo){hi+=1;}
+      var Yf=function(v){return pt2+(1-(v-lo)/(hi-lo))*(Hf-pt2-pb2);};var nS=steps.length,sw=(Wf-pl2-pr2)/nS,bw2=Math.min(86,sw*.62);
+      var ns2='http://www.w3.org/2000/svg',sv2=document.createElementNS(ns2,'svg');sv2.setAttribute('viewBox','0 0 '+Wf+' '+Hf);sv2.setAttribute('width','100%');sv2.setAttribute('height',Hf);sv2.setAttribute('role','img');sv2.setAttribute('aria-label','Puente del saldo: inicio, ingresos, gastos, traslados y cierre');
+      function e2(tag,at,tx){var e=document.createElementNS(ns2,tag);for(var k in at){e.setAttribute(k,at[k]);}if(tx!=null){e.textContent=tx;}sv2.appendChild(e);return e;}
+      e2('line',{x1:pl2,x2:Wf-pr2,y1:Yf(0),y2:Yf(0),stroke:'var(--line)'});
+      steps.forEach(function(st,i){var x=pl2+i*sw+(sw-bw2)/2,p=lv[i],y1=Yf(Math.max(p[0],p[1])),y2=Yf(Math.min(p[0],p[1])),h2=Math.max(2,y2-y1);var col=st[2]==='t'?'var(--text)':st[3];
+        e2('rect',{x:x,y:y1,width:bw2,height:h2,rx:4,style:'fill:'+col+';fill-opacity:'+(st[2]==='t'?.28:.85)});
+        if(i<nS-1){var yy=Yf(p[1]);e2('line',{x1:x+bw2,x2:x+sw,y1:yy,y2:yy,stroke:'var(--muted)','stroke-dasharray':'3 3'});}
+        var txt=st[2]==='t'?ax(st[1]):((st[1]<0?'−':'+')+'$'+thou(Math.abs(Math.round(st[1]))));
+        e2('text',{x:x+bw2/2,y:Math.max(14,y1-7),'text-anchor':'middle','font-size':12,'font-weight':800,style:'fill:'+(st[2]==='t'?'var(--text)':col)},txt);
+        e2('text',{x:x+bw2/2,y:Hf-12,'text-anchor':'middle','font-size':12,'font-weight':700,style:'fill:var(--muted)'},st[0]);});
+      wf.appendChild(sv2);rs.parentNode.insertBefore(wf,rs.nextSibling);})();
     if(d.primer_mov&&String(d.fecha_saldo).slice(0,10)<String(d.primer_mov).slice(0,10)){var dd=(new Date(String(d.primer_mov).slice(0,10))-new Date(String(d.fecha_saldo).slice(0,10)))/86400000;if(dd>7){var av=el('div','cu-av');av.textContent='Tus movimientos empiezan el '+dmy(d.primer_mov)+', pero el saldo inicial es del '+dmy(d.fecha_saldo)+'. Para que la curva sea real, edita la cuenta (lápiz) y pon como saldo inicial el que tenías justo antes de tu primer movimiento, con esa fecha. Lo tomamos del extracto.';box.appendChild(av);}}
     var lg=el('div','leg');lg.style.margin='14px 0 6px';
     [['var(--chart-a)','Ingresos del día','span'],['var(--red)','Gastos del día','span'],['#38bdf8','Traslados entre tus cuentas (día)','span'],['var(--muted)','Saldo al cierre del día (barras)','span']].forEach(function(r){var sp2=el('span',null,'');var i=el('i');if(r[2]==='dash'){i.style.cssText='background:none;height:0;border-top:2px dashed '+r[0];}else{i.style.background=r[0];}sp2.appendChild(i);sp2.appendChild(document.createTextNode(r[1]));lg.appendChild(sp2);});
