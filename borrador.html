@@ -2379,10 +2379,10 @@ try{if('serviceWorker' in navigator&&location.protocol==='https:'){window.addEve
     return ['err',(d.detalle||e||'No se pudo registrar.')];}
   function cpLlama(f,body){
     var lim=new Promise(function(ok){setTimeout(function(){ok({__t:1});},110000);});
-    return Promise.race([sb.functions.invoke('leer-comprobante',{body:body}),lim]).then(function(r){
-      if(r&&r.__t){return {ok:false,error:'LENTO',detalle:'El lector tardó más de 110 segundos y lo detuve. Revisa Supabase › Edge Functions › leer-comprobante › Logs.'};}
+    return Promise.race([sb.functions.invoke('quick-action',{body:body}),lim]).then(function(r){
+      if(r&&r.__t){return {ok:false,error:'LENTO',detalle:'El lector tardó más de 110 segundos y lo detuve. Revisa Supabase › Edge Functions › leer-comprobante (quick-action) › Logs.'};}
       if(r.error&&r.error.context&&typeof r.error.context.json==='function'){return r.error.context.json().then(function(j){return j;},function(){return {ok:false,error:'RED',detalle:'La función respondió con error.'};});}
-      if(r.error){return {ok:false,error:'RED',detalle:'No pude conectar con el lector. ¿Está desplegada la función leer-comprobante?'};}
+      if(r.error){return {ok:false,error:'RED',detalle:'No pude conectar con el lector. ¿Está desplegada la función leer-comprobante (quick-action)?'};}
       return r.data;
     }).then(function(d){
       if(d&&d.error==='NEEDS_CUENTA'){cpPregunta(f,body,d);return null;}
