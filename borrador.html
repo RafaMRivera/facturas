@@ -2295,7 +2295,7 @@ try{if('serviceWorker' in navigator&&location.protocol==='https:'){window.addEve
     if(!d){return ['err','No recibí respuesta. Intenta de nuevo.'];}
     if(d.ok&&d.descartado){return ['sk','Omitido: no es una de tus cuentas ('+(d.motivo||'cuenta no registrada')+').'];}
     if(d.ok&&d.omitido){return ['sk','Omitido: es anterior a 2026.'];}
-    if(d.ok){var q=(d.banco||'')+(d.cuenta_ult4?' ····'+d.cuenta_ult4:'');return ['ok','Registrado'+(q?' · '+q:'')+(d.periodo_desde?' · '+fechaTxt(d.periodo_desde)+' a '+fechaTxt(d.periodo_hasta):'')+'. Nuevos: '+(d.nuevos||0)+' · ya estaban por comprobante: '+(d.confirmados||0)+' · ya registrados antes: '+(d.ya_estaban||0)+((d.fallos||0)?' · con error: '+d.fallos:'')+'.'];}
+    if(d.ok){var q=(d.banco||'')+(d.cuenta_ult4?' ····'+d.cuenta_ult4:'');return ['ok','Registrado'+(q?' · '+q:'')+(d.periodo_desde?' · '+fechaTxt(d.periodo_desde)+' a '+fechaTxt(d.periodo_hasta):'')+'. Nuevos: '+(d.nuevos||0)+' · ya estaban por comprobante: '+(d.confirmados||0)+' · ya registrados antes: '+(d.ya_estaban||0)+((d.fallos||0)?' · con error: '+d.fallos:'')+'.'+(d.drive?(d.drive.ok?(d.drive.ya_estaba?' El PDF ya estaba en Drive.':' PDF guardado en Drive como '+d.drive.nombre+'.'):(d.drive.error==='SIN_DRIVE'?'':' No pude guardar el PDF en Drive ('+(d.drive.detalle||d.drive.error)+').')):'')];}
     var e=String(d.error||'');
     if(e==='NO_CUADRA'){var f=exFalla(d);var av=(d&&d.avisos&&d.avisos.length)?String(d.avisos[0]):'';return ['err','No cuadra el saldo, por eso no se registró nada.'+(f?' Falla: '+f+'.':'')+(!f&&av?' Detalle: '+av+'.':'')];}
     if(e==='CLAVE'||e==='SIN_CLAVE'){return ['err','No pude abrir el PDF: la clave guardada no sirve para este archivo.'];}
