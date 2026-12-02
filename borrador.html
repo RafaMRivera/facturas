@@ -981,6 +981,18 @@ th:first-child,td:first-child{text-align:left}
 #fs-sh .fs-k{display:flex;gap:8px;align-items:center;justify-content:space-between;margin-top:6px;padding:6px 8px;border-radius:9px;background:var(--surface2);font-size:12.5px}
 #fs-sh .fs-k span{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}#fs-sh .fs-k em{font-style:normal;color:var(--muted)}#fs-sh .fs-k.ig{outline:1px solid #22c55e}
 #fs-sh .fs-a{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px;align-items:center}#fs-sh .fs-a input{flex:1 1 150px;min-width:0;padding:7px 10px;border-radius:9px;border:1px solid var(--line);background:var(--surface);color:var(--text);font:inherit}
+#fs-sh{z-index:3000}
+#b-empn:not(:empty){background:#f59e0b;color:#111;border-radius:99px;padding:1px 7px;margin-left:6px;font-size:11px}
+#fs-sh .ep-h{margin:16px 0 4px;font-weight:800;color:var(--head);font-size:14px}#fs-sh .ep-s{color:var(--muted);font-size:12.5px;margin-bottom:6px}
+#fs-sh .ep-c{border:1px solid var(--line);border-radius:12px;padding:10px 12px;margin-top:10px}
+#fs-sh .ep-g{display:grid;grid-template-columns:1fr 1fr auto;gap:10px 14px;align-items:center;padding:8px 0;border-top:1px dashed var(--line)}
+#fs-sh .ep-g:first-of-type{border-top:0}
+#fs-sh .ep-b{min-width:0}#fs-sh .ep-b small{display:block;color:var(--muted);font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.04em}
+#fs-sh .ep-b b{display:block;color:var(--head);overflow:hidden;text-overflow:ellipsis}#fs-sh .ep-b span{display:block;color:var(--muted);font-size:12px}#fs-sh .ep-b strong{display:block;font-size:15px;color:var(--head)}
+#fs-sh .ep-p{border-left:3px solid #f87171;padding-left:10px}#fs-sh .ep-f{border-left:3px solid #22c55e;padding-left:10px}
+#fs-sh .ep-x{display:flex;gap:8px;justify-content:flex-end;margin-top:8px;flex-wrap:wrap}
+@media(max-width:620px){#fs-sh .ep-g{grid-template-columns:1fr}}
+.cu-fe.na{border-color:var(--line);color:var(--muted);background:transparent;opacity:.8}
 #cu-fsn:not(:empty){background:#f59e0b;color:#111;border-radius:99px;padding:1px 8px;margin-left:6px;font-size:11px}
 .cu-z{stroke:var(--text);stroke-opacity:.55;stroke-width:1;fill:none}
 .cu-zt{font-size:11px;font-weight:800;fill:var(--text);opacity:.9}
@@ -1122,6 +1134,7 @@ th:first-child,td:first-child{text-align:left}
       <button class="ib" id="b-ref" title="Actualizar datos" aria-label="Actualizar datos"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 1 1-3-6.7"/><path d="M21 4v5h-5"/></svg></button>
       <button class="ib" id="b-theme" title="Cambiar entre modo claro y oscuro" aria-label="Cambiar tema"><svg class="lg-l" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg><svg class="lg-d" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M2 12h2M20 12h2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg></button>
       <button class="ib" id="b-cta" title="Mis cuentas y saldos iniciales" aria-label="Cuentas"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="2.5" y="5" width="19" height="14" rx="2.5"/><path d="M2.5 10h19M6 15h4"/></svg>Cuentas</button>
+      <button class="ib" id="b-emp" title="Emparejar facturas con sus pagos (mismo valor exacto)" aria-label="Emparejar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7 0l3-3a5 5 0 0 0-7-7l-1 1"/><path d="M14 11a5 5 0 0 0-7 0l-3 3a5 5 0 0 0 7 7l1-1"/></svg>Emparejar<b id="b-empn"></b></button>
       <button class="ib" id="b-cat" title="Administrar categorías y subcategorías" aria-label="Categorías"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg>Categorías</button>
       <button class="ib" id="b-out" title="Cerrar sesión"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><path d="M16 17l5-5-5-5"/><path d="M21 12H9"/></svg>Salir</button>
     </div>
@@ -2340,7 +2353,7 @@ try{if('serviceWorker' in navigator&&location.protocol==='https:'){window.addEve
       if(tag){sub.appendChild(el('i','bd '+tag[0],tag[1]));}else{sub.appendChild(el('span',null,m.clase==='GASTO'?((m.categoria?m.categoria+' · ':'')+(m.subcategoria||'')):(m.fuente_ingreso||'')));}
       mid.appendChild(sub);r.appendChild(mid);
       var ent=(m.clase==='INGRESO')||(m.clase==='TRANSFERENCIA'&&m.cuenta_destino_id===c.id);var v=el('div','cu-mv');v.appendChild(el('b',(m.clase==='TRANSFERENCIA'&&String(m.tercero||'')!=='Bolsillo')?'tr':(ent?'pos':'neg'),(ent?'+':'−')+'$'+thou(Number(m.valor))));
-      var ac=el('div','cu-acts');var fe=el('button','cu-fe'+(m.con_factura?' on':' sin'),m.con_factura?'Con F.E':'Sin F.E');fe.type='button';fe.title=m.con_factura?'Ver la factura electrónica de este pago':'Este pago aún no tiene factura electrónica asociada';fe.addEventListener('click',function(){feAbre(m,ent,fe);});ac.appendChild(fe);
+      var ac=el('div','cu-acts');if(m.clase==='GASTO'){var fe=el('button','cu-fe',null);fe.type='button';feBtn(fe,m.con_factura,m.no_aplica);fe.addEventListener('click',function(){feAbre(m,ent,fe);});ac.appendChild(fe);}
       if(m.pdf_url){var a=document.createElement('a');a.href=m.pdf_url;a.target='_blank';a.rel='noopener';a.className='cu-pdf';a.title='Ver el comprobante en PDF';a.textContent='PDF';ac.appendChild(a);}
       v.appendChild(ac);r.appendChild(v);ml.appendChild(r);});}
   /* ---------- Ventana de la factura electrónica de un pago: detalle de la factura unida o candidatas para elegir ---------- */
@@ -2350,21 +2363,32 @@ try{if('serviceWorker' in navigator&&location.protocol==='https:'){window.addEve
   function feCierra(){$u('fe-sh').classList.remove('on');}
   /* ---------- Facturas sin pago: cada factura electrónica debe tener su pago (o quedar marcada como pagada por otro medio) ---------- */
   var FS=document.createElement('div');FS.className='ctsh';FS.id='fs-sh';
-  FS.innerHTML='<div class="ctsb" id="fs-sb"></div><div class="ctsp cu-sp"><div class="cth2"><b>Facturas electrónicas sin pago</b><button class="mx" id="fs-x" type="button" aria-label="Cerrar">✕</button></div><div id="fs-r" class="hint"></div><div id="fs-b"></div></div>';
-  o.appendChild(FS);
-  function fsCierra(){FS.classList.remove('on');}
+  FS.innerHTML='<div class="ctsb" id="fs-sb"></div><div class="ctsp cu-sp"><div class="cth2"><b>Emparejar pagos y facturas</b><button class="mx" id="fs-x" type="button" aria-label="Cerrar">✕</button></div><div id="fs-r" class="hint"></div><div id="fs-b"></div></div>';
+  document.body.appendChild(FS);var FSCH=false;
+  function fsCierra(){FS.classList.remove('on');if(FSCH){FSCH=false;if(o.style.display!=='none'&&typeof carga==='function'){carga();}}}
   $u('fs-x').addEventListener('click',fsCierra);$u('fs-sb').addEventListener('click',fsCierra);
-  function fsBadge(){sb.rpc('app_cobertura_pagos').then(function(r){var n=$u('cu-fsn');if(!n){return;}if(r.error||!r.data){n.textContent='';return;}n.textContent=r.data.sin_pago>0?String(r.data.sin_pago):'';n.title=(r.data.con_movimiento+r.data.pago_externo)+' de '+r.data.total+' facturas con pago';},function(){});}
+  function fsBadge(){
+    sb.rpc('app_cobertura_pagos').then(function(r){var n=$u('cu-fsn');if(!n){return;}if(r.error||!r.data){n.textContent='';return;}n.textContent=r.data.sin_pago>0?String(r.data.sin_pago):'';n.title=(r.data.con_movimiento+r.data.pago_externo)+' de '+r.data.total+' facturas con pago';},function(){});
+    sb.rpc('app_pagos_por_emparejar').then(function(r){var n=$u('b-empn');if(!n){return;}n.textContent=(!r.error&&r.data&&r.data.con_coincidencia>0)?String(r.data.con_coincidencia):'';n.title=n.textContent?(n.textContent+' pagos tienen una factura de valor exacto por emparejar'):'';},function(){});}
   function fsLista(){var B=$u('fs-b');B.textContent='';$u('fs-r').textContent='Buscando…';
-    sb.rpc('app_facturas_sin_pago').then(function(r){var R=$u('fs-r');
-      if(r.error||!r.data){R.textContent=/function|schema cache|app_facturas_sin_pago/i.test(String((r.error&&r.error.message)||''))?'Falta instalar el archivo SIMI_pagos_facturas.sql en Supabase (SQL Editor > New query > pegar > Run).':'No pude consultar. Intenta de nuevo.';return;}
-      var fl=r.data.facturas||[];R.textContent=fl.length?(fl.length+' factura'+(fl.length===1?'':'s')+' sin pago · $'+thou(Number(r.data.valor))+'. Une cada una a su pago, o márcala como pagada por otro medio (por ejemplo la tarjeta de tu esposa).'):'Todas tus facturas electrónicas tienen su pago. ✔';
+    function ok(x){return x&&!x.error&&x.data;}
+    Promise.all([sb.rpc('app_pagos_por_emparejar'),sb.rpc('app_facturas_sin_pago')]).then(function(rs){var R=$u('fs-r');var P=rs[0],F=rs[1];
+      if(!ok(P)||!ok(F)){R.textContent='Falta instalar el archivo SIMI_emparejador_aprendizaje.sql en Supabase (SQL Editor > New query > pegar > Run).';return;}
+      var pagos=P.data.pagos||[],fl=(F.data.facturas||[]).filter(function(f){return !(f.candidatas||[]).length;});
+      R.textContent='Solo se empareja cuando el valor es EXACTO. '+pagos.length+' pago'+(pagos.length===1?'':'s')+' con factura del mismo valor · '+fl.length+' factura'+(fl.length===1?'':'s')+' sin ningún pago de ese valor · '+(P.data.no_aplica||0)+' pago'+((P.data.no_aplica||0)===1?'':'s')+' marcado'+((P.data.no_aplica||0)===1?'':'s')+' "No aplica".';
+      B.appendChild(el('div','ep-h','1. Pagos que tienen una factura electrónica del mismo valor'));B.appendChild(el('div','ep-s','Une el pago con su factura, o toca "No aplica" si ese pago no corresponde a ninguna factura (se saca del emparejamiento).'));
+      if(!pagos.length){B.appendChild(el('div','fs-k','No hay pagos pendientes de emparejar. ✔'));}
+      function bloque(cls,tit,nom,det,val){var d=el('div','ep-b '+cls);d.appendChild(el('small',null,tit));d.appendChild(el('b',null,nom));d.appendChild(el('span',null,det));d.appendChild(el('strong',null,'$'+thou(Number(val))));return d;}
+      pagos.forEach(function(p){var c=el('div','ep-c');
+        (p.facturas||[]).forEach(function(f,i){var g=el('div','ep-g');
+          g.appendChild(bloque('ep-p','Pago',p.tercero||p.descripcion||(p.referencia?('Ref. '+p.referencia):'(sin descripción)'),fechaTxt(p.fecha)+' · '+(p.cuenta||'')+((p.tercero&&p.descripcion&&p.descripcion!==p.tercero)?' · '+p.descripcion:'')+(p.referencia?' · Aut./Ref. '+p.referencia:''),p.valor));
+          g.appendChild(bloque('ep-f','Factura electrónica',f.proveedor||'(proveedor)','N° '+(f.numero||'')+' · '+fechaTxt(f.fecha),f.total));
+          var u=el('button','btn pri','Unir');u.type='button';u.addEventListener('click',function(){u.disabled=true;sb.rpc('app_vincular_factura',{p_mov:p.id,p_cufe:f.cufe}).then(function(z){if(z.error||!z.data||!z.data.ok){u.disabled=false;u.textContent=(z.data&&z.data.error==='YA_UNIDA')?'Ya unida':'No se pudo';return;}FSCH=true;fsBadge();fsLista();},function(){u.disabled=false;});});
+          g.appendChild(u);c.appendChild(g);});
+        var x=el('div','ep-x');var na=el('button','btn','No aplica');na.type='button';na.title='Este pago no corresponde a una factura electrónica';na.addEventListener('click',function(){na.disabled=true;sb.rpc('app_pago_no_aplica',{p_mov:p.id,p_motivo:null}).then(function(z){if(z.error||!z.data||!z.data.ok){na.disabled=false;na.textContent='No se pudo';return;}FSCH=true;fsBadge();fsLista();},function(){na.disabled=false;});});x.appendChild(na);c.appendChild(x);B.appendChild(c);});
+      B.appendChild(el('div','ep-h','2. Facturas sin ningún pago del mismo valor'));B.appendChild(el('div','ep-s','No encontré un pago por el valor exacto. Si la pagó otra persona u otro medio (por ejemplo la tarjeta de tu esposa), márcala; si falta el extracto, súbelo y SIMI la empareja sola.'));
+      if(!fl.length){B.appendChild(el('div','fs-k','Todas tus facturas tienen pago o están marcadas como pagadas por otro medio. ✔'));}
       fl.forEach(function(f){var c=el('div','fs-c');c.appendChild(el('b',null,f.proveedor||'(proveedor)'));c.appendChild(el('small',null,'Factura '+(f.numero||'')+' · '+fechaTxt(f.fecha)+' · $'+thou(Number(f.total))));
-        var cs=f.candidatas||[];
-        if(!cs.length){c.appendChild(el('div','fs-k','Sin pagos parecidos en tus cuentas (±15%, de 5 días antes a 45 después).'));}
-        cs.forEach(function(m){var d=Number(m.dif);var k=el('div','fs-k'+(Math.abs(d)<1?' ig':''));var tx=el('span',null,fechaTxt(m.fecha)+' · '+(m.cuenta||'')+' · '+(m.tercero||'(sin descripción)')+' · $'+thou(Number(m.valor)));k.appendChild(tx);
-          k.appendChild(el('em',null,Math.abs(d)<1?'mismo valor':((d>0?'+':'−')+'$'+thou(Math.abs(Math.round(d))))));
-          var u=el('button','btn pri','Unir');u.type='button';u.addEventListener('click',function(){u.disabled=true;sb.rpc('app_vincular_factura',{p_mov:m.id,p_cufe:f.cufe}).then(function(z){if(z.error||!z.data||!z.data.ok){u.disabled=false;u.textContent=(z.data&&z.data.error==='YA_UNIDA')?'Ya unida':'No se pudo';return;}c.remove();fsBadge();fsLista();},function(){u.disabled=false;});});k.appendChild(u);c.appendChild(k);});
         var ac=el('div','fs-a');var ot=el('button','btn','Pagó otra persona / otro medio');ot.type='button';
         ot.addEventListener('click',function(){ot.style.display='none';var i1=document.createElement('input');i1.type='text';i1.maxLength=40;i1.value='Esposa';i1.placeholder='Quién pagó (ej.: Esposa, Efectivo)';var i2=document.createElement('input');i2.type='text';i2.maxLength=60;i2.placeholder='Medio (opcional, ej.: tarjeta de crédito)';
           var g=el('button','btn pri','Guardar');g.type='button';var x=el('button','btn','Cancelar');x.type='button';x.addEventListener('click',function(){i1.remove();i2.remove();g.remove();x.remove();ot.style.display='';});
@@ -2372,12 +2396,15 @@ try{if('serviceWorker' in navigator&&location.protocol==='https:'){window.addEve
           ac.appendChild(i1);ac.appendChild(i2);ac.appendChild(g);ac.appendChild(x);});
         ac.appendChild(ot);c.appendChild(ac);B.appendChild(c);});
     },function(){$u('fs-r').textContent='No pude conectar.';});}
+  var bE=document.getElementById('b-emp');if(bE){bE.addEventListener('click',function(){FS.classList.add('on');fsLista();});}
+  setTimeout(fsBadge,2500);
   $u('cu-fs').addEventListener('click',function(){FS.classList.add('on');fsLista();});
 
   $u('fe-x').addEventListener('click',feCierra);$u('fe-cn').addEventListener('click',feCierra);$u('fe-sb').addEventListener('click',feCierra);
-  function feBtn(b,on){if(!b){return;}b.className='cu-fe'+(on?' on':' sin');b.textContent=on?'Con F.E':'Sin F.E';}
+  function feBtn(b,on,na){if(!b){return;}var n=!on&&na;b.className='cu-fe'+(on?' on':(n?' na':' sin'));b.textContent=on?'Con F.E':(n?'No aplica':'Sin F.E');b.title=on?'Ver la factura electrónica de este pago':(n?'Marcado como: este pago no lleva factura electrónica. Toca para deshacer.':'Este pago aún no tiene factura electrónica asociada');}
   function feAbre(m,ent,btn){var r=$u('fe-r');r.textContent='';r.appendChild(el('b',null,m.tercero||m.descripcion||'(sin descripción)'));var h=horaTxt(m.hora);r.appendChild(el('span',null,fechaTxt(m.fecha)+(h?' · '+h:'')+' · '+(ent?'+':'−')+'$'+thou(Number(m.valor))));
     var t=$u('fe-t');t.textContent='Buscando la factura…';if(!m.con_factura){$u('fe-sh').classList.add('on');}
+    if(m.no_aplica&&!m.con_factura){t.textContent='';t.appendChild(el('div',null,'Marcaste este pago como "No aplica": no corresponde a ninguna factura electrónica y no aparece en el emparejamiento.'));var vb=el('button','btn pri','Volver a considerar este pago');vb.type='button';vb.style.marginTop='10px';vb.addEventListener('click',function(){vb.disabled=true;sb.rpc('app_pago_si_aplica',{p_mov:m.id}).then(function(z){if(z.error){vb.disabled=false;vb.textContent='No se pudo';return;}m.no_aplica=false;feBtn(btn,false,false);feCierra();fsBadge();},function(){vb.disabled=false;});});t.appendChild(vb);return;}
     function pesos(v){return '$'+thou(Number(v)||0);}
     function falla(x){var s=String((x.error&&x.error.message)||'');t.textContent=/function|schema cache|app_factura/i.test(s)?'Falta instalar el archivo SIMI_facturas.sql en Supabase.':'No pude consultar la factura. Intenta de nuevo.';}
     function carga(){sb.rpc('app_factura_de_movimiento',{p_mov:m.id}).then(function(x){
@@ -2401,7 +2428,8 @@ try{if('serviceWorker' in navigator&&location.protocol==='https:'){window.addEve
         cs.forEach(function(f){var cd=el('div','ex-r');cd.style.marginTop='8px';cd.appendChild(el('b',null,f.proveedor||'(proveedor)'));cd.appendChild(el('span',null,'Factura '+(f.numero||'')+' · '+fechaTxt(f.fecha)+' · '+pesos(f.total)));
           var u=el('button','btn pri',null);u.type='button';u.textContent='Unir a este pago';u.style.marginTop='8px';
           u.addEventListener('click',function(){u.disabled=true;sb.rpc('app_vincular_factura',{p_mov:m.id,p_cufe:f.cufe}).then(function(z){if(z.error||!z.data||!z.data.ok){t.textContent='No pude unirla'+(z.data&&z.data.error==='YA_UNIDA'?': esa factura ya está unida a otro pago.':'.');return;}carga();});});
-          cd.appendChild(u);t.appendChild(cd);});}
+          cd.appendChild(u);t.appendChild(cd);});
+        var na=el('button','btn','No aplica (este pago no lleva factura)');na.type='button';na.style.marginTop='12px';na.addEventListener('click',function(){na.disabled=true;sb.rpc('app_pago_no_aplica',{p_mov:m.id,p_motivo:null}).then(function(z){if(z.error||!z.data||!z.data.ok){na.disabled=false;na.textContent='No se pudo';return;}m.no_aplica=true;feBtn(btn,false,true);feCierra();fsBadge();},function(){na.disabled=false;});});t.appendChild(na);}
     });}
     carga();}
   function grafica(box,d,c){
