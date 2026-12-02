@@ -1031,9 +1031,9 @@ th:first-child,td:first-child{text-align:left}
 #cuovl{background:var(--bg);-webkit-backdrop-filter:none;backdrop-filter:none;padding:0;z-index:44}
 @media(min-width:701px){#cuovl{left:68px}}
 @media(max-width:700px){#cuovl{padding-bottom:calc(14px + env(safe-area-inset-bottom))}}
-#cuovl .mdl{max-width:1180px;border-radius:0;box-shadow:none;border-top:0;background:transparent;min-height:100%}
-#cuovl .mh{padding:22px 28px 10px;border-bottom:0;align-items:center}#cuovl .mh h3{font-size:22px;margin:0}
-#cuovl .mb{padding:6px 28px 24px}
+#cuovl .mdl{max-width:1500px;border-radius:0;box-shadow:none;border-top:0;background:transparent;min-height:100%}
+#cuovl .mh{padding:22px 24px 10px;border-bottom:0;align-items:center}#cuovl .mh h3{font-size:22px;margin:0}
+#cuovl .mb{padding:6px 24px 24px}
 @media(max-width:700px){#cuovl .mh{padding:16px 14px 8px}#cuovl .mb{padding:4px 14px 18px}}
 .cu-back{margin-left:auto;border:1px solid var(--line);background:var(--surface);color:var(--head);border-radius:999px;padding:8px 14px;font-weight:800;font-size:12.5px;cursor:pointer;white-space:nowrap}.cu-back:hover{border-color:var(--brand);color:var(--brand)}
 .cu-w{position:relative;display:block;cursor:pointer;border-radius:18px;outline:none}.cu-w .cuc{transition:transform .15s,box-shadow .15s}
@@ -2430,7 +2430,7 @@ try{if('serviceWorker' in navigator&&location.protocol==='https:'){window.addEve
       EXBUSY=false;exBtn('fin');$u('ex-f').value='';
       exMsg(hechos?('Listo: '+hechos+' extracto(s) registrado(s). Ya se actualizaron tus saldos.'):'Terminé. Revisa el detalle de cada archivo.',hechos?'ok':'err');
       if(hechos){carga();}});});
-  $u('cu-x').addEventListener('click',cierra);o.addEventListener('click',function(e){if(e.target===o){cierra();}});
+  $u('cu-x').addEventListener('click',cierra);
   document.getElementById('b-cta').addEventListener('click',function(){VISTA='todas';o.style.display='flex';o.scrollTop=0;msg('');if(window.__railSet){window.__railSet('rl-cta');}carga();});
 
   /* ---------- Gráfica del saldo y movimientos de la cuenta elegida ---------- */
