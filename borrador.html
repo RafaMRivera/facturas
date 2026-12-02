@@ -24,7 +24,7 @@
 :root{
   --bg:#F1F8F3;--surface:#FFFFFF;--surface2:#F6FBF7;--line:#DCE9E1;--line2:#E8F1EB;
   --text:#0A0A0A;--head:#04210F;--muted:#5A5A5A;
-  --brand:#0A5C36;--brand2:#0E7A4A;--vib:#4ADE80;--soft:#E8F5E9;--soft2:#D3EEDD;
+  --brand:#0A5C36;--ing-c:#0A5C36;--brand2:#0E7A4A;--vib:#4ADE80;--soft:#E8F5E9;--soft2:#D3EEDD;
   --fill:#0A5C36;--on-fill:#FFFFFF;--track:#E3EFE7;
   --red:#C0392B;--red-soft:#FDECEA;--red-line:#F0B8B0;
   --amber:#D97706;--amber-soft:#FEF6DC;--amber-line:#F3E19A;
@@ -40,7 +40,7 @@
 [data-theme=dark]{
   --bg:#03180B;--surface:#062B18;--surface2:#08341D;--line:#12492B;--line2:#0E3D24;
   --text:#EAF5EE;--head:#FFFFFF;--muted:#9DC6AF;
-  --brand:#4ADE80;--brand2:#22C55E;--vib:#4ADE80;--soft:rgba(74,222,128,.12);--soft2:rgba(74,222,128,.22);
+  --brand:#4ADE80;--ing-c:#4ADE80;--brand2:#22C55E;--vib:#4ADE80;--soft:rgba(74,222,128,.12);--soft2:rgba(74,222,128,.22);
   --fill:#22C55E;--on-fill:#04210F;--track:#0A3D24;
   --red:#F87171;--red-soft:rgba(248,113,113,.12);--red-line:rgba(248,113,113,.35);
   --amber:#FBBF24;--amber-soft:rgba(251,191,36,.12);--amber-line:rgba(251,191,36,.35);
@@ -870,6 +870,10 @@ th:first-child,td:first-child{text-align:left}
 .cat-s.off .n{text-decoration:line-through;color:var(--muted)}
 .tg{border:1px solid var(--brand);background:var(--surface);color:var(--brand);border-radius:999px;padding:4px 12px;font-size:11.5px;font-weight:800;cursor:pointer;white-space:nowrap}
 .tg.on{background:var(--brand);color:#fff}
+/* Categorías: Gastos en rojo suave, Ingresos en verde */
+#catovl.gas{--brand:var(--red);--brand2:var(--red);--soft:var(--red-soft);--soft2:var(--red-line)}#catovl.gas .fabp{box-shadow:0 8px 22px rgba(120,20,20,.35)}
+#ct-sg{--brand:var(--red)}#ct-si{--brand:var(--ing-c)}
+.cat-h .mini.ed{font-size:13px}.cat-s .mini{width:26px;height:26px;border-radius:50%;border:1px solid var(--brand);background:var(--surface);color:var(--brand);font-size:13px;line-height:1;cursor:pointer;flex:none;padding:0}.cat-s .mini:hover{background:var(--brand);color:#fff}
 .cat-add{display:flex;gap:8px;margin-top:10px;flex-wrap:wrap}
 .cat-add input,.cat-add select{flex:1;min-width:150px;border:1px solid var(--line);background:var(--surface);color:var(--text);border-radius:10px;padding:9px 10px;font-size:13px}
 .cat-sec{margin-top:16px;font-size:11px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
@@ -2164,7 +2168,7 @@ try{if('serviceWorker' in navigator&&location.protocol==='https:'){window.addEve
    +'<div class="srch"><input type="text" id="ct-q" placeholder="Buscar categoría o subcategoría" aria-label="Buscar"></div><div id="ct-l" style="padding-bottom:104px"></div>'
    +'<details class="lkd"><summary>Seguridad de la sesión</summary><div class="lkrow"><span>Bloquear la app tras</span><select id="ct-lk"><option value="5">5 minutos</option><option value="15">15 minutos</option><option value="30">30 minutos</option><option value="60">1 hora</option><option value="0">Nunca</option></select><span>sin usarla</span></div></details></div>'
    +'<div class="fabw"><button class="fabp" id="ct-fab" type="button" aria-label="Crear categoría o subcategoría" title="Crear"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg></button></div></div>'
-   +'<div class="ctsh" id="ct-sh"><div class="ctsb" id="ct-sb"></div><div class="ctsp"><div class="cth2"><b>Crear nuevo</b><button class="mx" id="ct-shx" type="button" aria-label="Cerrar">✕</button></div>'
+   +'<div class="ctsh" id="ct-sh"><div class="ctsb" id="ct-sb"></div><div class="ctsp"><div class="cth2"><b id="ct-tt">Crear nuevo</b><button class="mx" id="ct-shx" type="button" aria-label="Cerrar">✕</button></div>'
    +'<div class="seg3"><button type="button" id="ct-tc" class="on">Categoría</button><button type="button" id="ct-ts">Subcategoría</button></div>'
    +'<div id="ct-fsc" style="display:none"><label class="cl2" for="ct-sc">Dentro de la categoría</label><select id="ct-sc"></select></div>'
    +'<label class="cl2" for="ct-nm" id="ct-lb">Nombre de la categoría</label><input type="text" id="ct-nm" maxlength="60" placeholder="Ej.: Mascotas" autocomplete="off">'
@@ -2176,7 +2180,7 @@ try{if('serviceWorker' in navigator&&location.protocol==='https:'){window.addEve
   function cierra(){o.style.display='none';document.body.style.overflow='';hoja(false);}
   $c('ct-x').addEventListener('click',cierra);o.addEventListener('click',function(e){if(e.target===o){cierra();}});
   function protegida(c){return normT(c.nombre)==='pendientes';}
-  function errTxt(e){var m=String((e&&e.message)||e||'');if(/app_admin_|function|schema cache/i.test(m)){return 'Falta instalar el archivo SIMI_categorias_admin.sql en Supabase (SQL Editor > New query > pegar > Run).';}if(/NO_ADMIN/i.test(m)){return 'Esta cuenta no es administradora del proyecto.';}if(/YA_EXISTE/i.test(m)){return 'Ya existe una con ese nombre.';}return m||'No se pudo completar.';}
+  function errTxt(e){var m=String((e&&e.message)||e||'');if(/renombrar/i.test(m)){return 'Falta instalar el archivo H6_SIMI_renombrar_categorias.sql en Supabase (SQL Editor > New query > pegar > Run).';}if(/app_admin_|function|schema cache/i.test(m)){return 'Falta instalar el archivo SIMI_categorias_admin.sql en Supabase (SQL Editor > New query > pegar > Run).';}if(/NO_ADMIN/i.test(m)){return 'Esta cuenta no es administradora del proyecto.';}if(/YA_EXISTE/i.test(m)){return 'Ya existe una con ese nombre.';}return m||'No se pudo completar.';}
   function activas(){var l=[];C.forEach(function(c){if(c.activo&&!protegida(c)){(c.subcategorias||[]).forEach(function(sc){if(sc.activo){l.push({id:sc.id,nombre:sc.nombre,categoria:c.nombre});}});}});return l;}
   function carga(){return sb.rpc('app_admin_categorias').then(function(r){if(r.error||!r.data){msg(errTxt(r.error),'err');return false;}C=r.data.categorias||[];window.__subActivas=activas();window.__catAdmin=C;pinta();try{if(DATA&&DATA.categorias){renderCat();}}catch(e){}return true;},function(){msg('No pude conectar. Revisa tu conexión.','err');return false;});}
   function tog(on,fn){var b=el('button','tg'+(on?' on':''),on?'Activa':'Desactivada');b.type='button';b.addEventListener('click',function(ev){ev.stopPropagation();var nuevo=!on;b.disabled=true;msg('');fn(nuevo).then(function(r){b.disabled=false;if(r.error||!r.data||!r.data.ok){msg(errTxt(r.error||{message:(r.data&&r.data.error)||''}),'err');return;}msg(nuevo?'Activada.':'Desactivada. Lo ya registrado no cambió.','ok');carga();});});return b;}
@@ -2185,21 +2189,23 @@ try{if('serviceWorker' in navigator&&location.protocol==='https:'){window.addEve
       var prod=subs.reduce(function(a,x){return a+(x.productos||0);},0);var abre=!!q||!!abierto[c.id];
       var box=el('div','cat-c'+(c.activo?'':' off')+(abre?' open':''));var h=el('div','cat-h');h.setAttribute('role','button');h.tabIndex=0;
       h.appendChild(el('span','chev','›'));var tx=el('div','ctx');tx.appendChild(el('b',null,c.nombre));tx.appendChild(el('small',null,subs.length+' subcategoría'+(subs.length===1?'':'s')+' · '+prod+' producto'+(prod===1?'':'s')+(c.activo?'':' · desactivada')));h.appendChild(tx);
-      if(!protegida(c)){var ad=el('button','mini','+');ad.type='button';ad.title='Agregar subcategoría a '+c.nombre;ad.setAttribute('aria-label','Agregar subcategoría a '+c.nombre);ad.addEventListener('click',function(ev){ev.stopPropagation();hoja(true,'s',c.id);});h.appendChild(ad);h.appendChild(tog(c.activo,function(on){return sb.rpc('app_admin_categoria_activo',{p_id:c.id,p_activo:on});}));}else{h.appendChild(el('small',null,'Fija'));}
+      if(!protegida(c)){var ed=el('button','mini ed','✎');ed.type='button';ed.title='Cambiar el nombre de '+c.nombre;ed.setAttribute('aria-label','Cambiar el nombre de '+c.nombre);ed.addEventListener('click',function(ev){ev.stopPropagation();hojaE('c',c.id,c.nombre);});h.appendChild(ed);var ad=el('button','mini','+');ad.type='button';ad.title='Agregar subcategoría a '+c.nombre;ad.setAttribute('aria-label','Agregar subcategoría a '+c.nombre);ad.addEventListener('click',function(ev){ev.stopPropagation();hoja(true,'s',c.id);});h.appendChild(ad);h.appendChild(tog(c.activo,function(on){return sb.rpc('app_admin_categoria_activo',{p_id:c.id,p_activo:on});}));}else{h.appendChild(el('small',null,'Fija'));}
       function alterna(){abierto[c.id]=!abierto[c.id];pinta();}h.addEventListener('click',alterna);h.addEventListener('keydown',function(e){if(e.key==='Enter'||e.key===' '){e.preventDefault();alterna();}});
       box.appendChild(h);
       if(abre){var cont=el('div','cat-b');(hit?subs:sh).forEach(function(sc){var r=el('div','cat-s'+(sc.activo?'':' off'));var n=el('div','n',sc.nombre);n.appendChild(el('small',null,'  '+(sc.productos||0)+' producto'+((sc.productos||0)===1?'':'s')));r.appendChild(n);
-        if(!protegida(c)){r.appendChild(tog(sc.activo,function(on){return sb.rpc('app_admin_subcategoria_activo',{p_id:sc.id,p_activo:on});}));}cont.appendChild(r);});if(!subs.length){cont.appendChild(el('div','hint','Sin subcategorías todavía. Toca + para agregar una.'));}box.appendChild(cont);}
+        if(!protegida(c)){var es=el('button','mini','✎');es.type='button';es.title='Cambiar el nombre de '+sc.nombre;es.setAttribute('aria-label','Cambiar el nombre de '+sc.nombre);es.addEventListener('click',function(ev){ev.stopPropagation();hojaE('s',sc.id,sc.nombre);});r.appendChild(es);r.appendChild(tog(sc.activo,function(on){return sb.rpc('app_admin_subcategoria_activo',{p_id:sc.id,p_activo:on});}));}cont.appendChild(r);});if(!subs.length){cont.appendChild(el('div','hint','Sin subcategorías todavía. Toca + para agregar una.'));}box.appendChild(cont);}
       L.appendChild(box);});
     if(!any){L.appendChild(el('div','hint',C.length?'Nada coincide con tu búsqueda.':'Cargando…'));}}
   $c('ct-q').addEventListener('input',pinta);
   /* hoja inferior para crear */
   function pon(m){modo=m;$c('ct-tc').className=m==='c'?'on':'';$c('ct-ts').className=m==='s'?'on':'';$c('ct-fsc').style.display=m==='s'?'block':'none';$c('ct-lb').textContent=m==='c'?'Nombre de la categoría':'Nombre de la subcategoría';$c('ct-nm').placeholder=m==='c'?'Ej.: Mascotas':'Ej.: Veterinario';}
-  function hoja(on,m,cid){var h=$c('ct-sh');if(!on){h.classList.remove('on');return;}msg2('');pon(m||'c');var sel=$c('ct-sc');sel.textContent='';var o0=document.createElement('option');o0.value='';o0.textContent='Elige la categoría…';sel.appendChild(o0);C.forEach(function(c){if(!protegida(c)){var op=document.createElement('option');op.value=c.id;op.textContent=c.nombre+(c.activo?'':' (desactivada)');sel.appendChild(op);}});sel.value=cid?String(cid):'';$c('ct-nm').value='';h.classList.add('on');setTimeout(function(){try{$c('ct-nm').focus();}catch(e){}},80);}
+  var ed=null;function hojaE(t,id,nom){var h=$c('ct-sh');msg2('');ed={t:t,id:id};$c('ct-tt').textContent=t==='c'?'Cambiar nombre de la categoría':'Cambiar nombre de la subcategoría';h.querySelector('.seg3').style.display='none';$c('ct-fsc').style.display='none';$c('ct-lb').textContent='Nuevo nombre';$c('ct-nm').value=nom;$c('ct-sv').textContent='Guardar';h.classList.add('on');setTimeout(function(){try{$c('ct-nm').focus();$c('ct-nm').select();}catch(e){}},80);}
+  function hoja(on,m,cid){var h=$c('ct-sh');if(!on){h.classList.remove('on');return;}ed=null;$c('ct-tt').textContent='Crear nuevo';h.querySelector('.seg3').style.display='';$c('ct-sv').textContent='Crear';msg2('');pon(m||'c');var sel=$c('ct-sc');sel.textContent='';var o0=document.createElement('option');o0.value='';o0.textContent='Elige la categoría…';sel.appendChild(o0);C.forEach(function(c){if(!protegida(c)){var op=document.createElement('option');op.value=c.id;op.textContent=c.nombre+(c.activo?'':' (desactivada)');sel.appendChild(op);}});sel.value=cid?String(cid):'';$c('ct-nm').value='';h.classList.add('on');setTimeout(function(){try{$c('ct-nm').focus();}catch(e){}},80);}
   $c('ct-fab').addEventListener('click',function(){hoja(true,'c');});$c('ct-shx').addEventListener('click',function(){hoja(false);});$c('ct-cn').addEventListener('click',function(){hoja(false);});$c('ct-sb').addEventListener('click',function(){hoja(false);});
   $c('ct-tc').addEventListener('click',function(){pon('c');});$c('ct-ts').addEventListener('click',function(){pon('s');});
   $c('ct-nm').addEventListener('keydown',function(e){if(e.key==='Enter'){e.preventDefault();$c('ct-sv').click();}});
   $c('ct-sv').addEventListener('click',function(){var n=$c('ct-nm').value.trim();if(n.length<2){msg2('Escribe el nombre.','err');return;}var bt=$c('ct-sv');
+    if(ed){bt.disabled=true;sb.rpc(ed.t==='c'?'app_admin_categoria_renombrar':'app_admin_subcategoria_renombrar',{p_id:ed.id,p_nombre:n}).then(function(r){bt.disabled=false;if(r.error||!r.data||!r.data.ok){msg2(errTxt(r.error||{message:(r.data&&r.data.error)||''}),'err');return;}hoja(false);msg('Nombre cambiado a «'+n+'». Lo ya registrado conserva su categoría y muestra el nombre nuevo.','ok');carga();},function(){bt.disabled=false;msg2('No pude conectar. Revisa tu conexión.','err');});return;}
     if(modo==='c'){bt.disabled=true;sb.rpc('app_admin_categoria_crear',{p_nombre:n}).then(function(r){bt.disabled=false;if(r.error||!r.data||!r.data.ok){msg2(errTxt(r.error||{message:(r.data&&r.data.error)||''}),'err');return;}if(r.data.id){abierto[r.data.id]=true;}hoja(false);msg('Categoría «'+n+'» creada. Toca el + de su fila para agregarle subcategorías.','ok');carga();});}
     else{var cid=$c('ct-sc').value;if(!cid){msg2('Elige la categoría.','err');return;}bt.disabled=true;sb.rpc('app_admin_subcategoria_crear',{p_categoria:Number(cid),p_nombre:n}).then(function(r){bt.disabled=false;if(r.error||!r.data||!r.data.ok){msg2(errTxt(r.error||{message:(r.data&&r.data.error)||''}),'err');return;}abierto[cid]=true;hoja(false);msg('Subcategoría «'+n+'» creada. Ya aparece al clasificar.','ok');carga();});}});
   $c('ct-lk').addEventListener('change',function(){window.setLockMin(Number($c('ct-lk').value));msg('Listo: la app se bloqueará '+($c('ct-lk').value==='0'?'nunca.':'tras '+$c('ct-lk').options[$c('ct-lk').selectedIndex].text+' sin usarla.'),'ok');});
@@ -2763,10 +2769,10 @@ try{if('serviceWorker' in navigator&&location.protocol==='https:'){window.addEve
   var mb=o.querySelector('.mb');var srch=o.querySelector('.srch');var lst=document.getElementById('ct-l');var fabw=o.querySelector('.fabw');var det=o.querySelector('details.lkd');if(!mb||!srch||!det){return;}
   var seg=document.createElement('div');seg.className='seg3';seg.id='ct-seg';seg.innerHTML='<button type="button" id="ct-sg" class="on">Gastos</button><button type="button" id="ct-si">Ingresos</button>';mb.insertBefore(seg,srch);
   var P=document.createElement('div');P.id='ct-ing';P.style.display='none';mb.insertBefore(P,det);
-  var F=[];var MAX=5;
+  o.classList.add('gas');var F=[];var MAX=5;
   function msgI(t,k){var m=document.getElementById('ct-m');if(m){m.textContent=t||'';m.className='amsg'+(t?' '+(k||'err'):'');}}
   function errI(e){var m=String((e&&e.message)||e||'');if(/MAX_5/.test(m)){return 'Ya tienes las 5 fuentes. Desactiva una o cámbiale el nombre.';}if(/YA_EXISTE/.test(m)){return 'Ya existe una fuente con ese nombre.';}if(/app_fuente|function|schema cache|fuentes_ingreso/i.test(m)){return 'Falta instalar el archivo SIMI_movimientos.sql en Supabase (SQL Editor > New query > pegar > Run).';}if(/SIN_SESION/.test(m)){return 'Tu sesión se cerró. Vuelve a entrar.';}return m||'No se pudo guardar.';}
-  function modo(ing){document.getElementById('ct-sg').classList.toggle('on',!ing);document.getElementById('ct-si').classList.toggle('on',!!ing);srch.style.display=ing?'none':'';lst.style.display=ing?'none':'';if(fabw){fabw.style.display=ing?'none':'';}P.style.display=ing?'block':'none';msgI('');if(ing){carga();}}
+  function modo(ing){o.classList.toggle('gas',!ing);document.getElementById('ct-sg').classList.toggle('on',!ing);document.getElementById('ct-si').classList.toggle('on',!!ing);srch.style.display=ing?'none':'';lst.style.display=ing?'none':'';if(fabw){fabw.style.display=ing?'none':'';}P.style.display=ing?'block':'none';msgI('');if(ing){carga();}}
   function carga(){P.textContent='';P.appendChild(el('div','ig-i','Cargando…'));sb.rpc('app_fuentes_listar').then(function(r){if(r.error||!r.data){P.textContent='';msgI(errI(r.error),'err');return;}F=r.data.fuentes||[];MAX=r.data.max||5;pinta();},function(){P.textContent='';msgI('No pude conectar.','err');});}
   function guarda(d,btn){if(btn){btn.disabled=true;}msgI('Guardando…','ok');sb.rpc('app_fuente_guardar',{p:d}).then(function(r){if(btn){btn.disabled=false;}if(r.error||!r.data||!r.data.ok){msgI(errI(r.error||{message:(r.data&&r.data.error)||''}),'err');return;}msgI('Guardado.','ok');carga();},function(){if(btn){btn.disabled=false;}msgI('No pude conectar.','err');});}
   function pinta(){P.textContent='';P.appendChild(el('div','ig-i','Las fuentes de ingreso son las categorías de lo que recibes (por ejemplo: salario, cuenta propia, otros servicios). Cada ingreso que llega por correo o extracto se asigna a una de ellas. Puedes tener máximo '+MAX+'.'));
