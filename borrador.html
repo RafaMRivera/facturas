@@ -2369,11 +2369,11 @@ try{if('serviceWorker' in navigator&&location.protocol==='https:'){window.addEve
       if(d.estado==='NUEVO'){return ['ok','Registrado'+cu+' · '+res+'.'+dr];}
       if(d.estado==='LIGADO'){return ['ok','Ya estaba por extracto o correo: le asocié este soporte'+cu+' · '+res+'.'+dr];}
       if(d.estado==='YA_ESTABA'){return ['sk','Ya estaba registrado'+cu+' · '+res+'.'+dr];}
-      if(d.estado==='BOLSILLO'){return ['sk','Retiro de bolsillo: no se registra como gasto ni ingreso (entra con el extracto)'+cu+' · '+res+'.'+dr];}
+      if(d.estado==='BOLSILLO'){return ['ok','Traslado de bolsillo registrado'+cu+' · '+res+'.'+dr];}
       if(d.estado==='ANTES_DE_2026'){return ['sk','Omitido: es anterior a 2026.'];}
       return ['ok','Listo · '+res+'.'+dr];}
     var e=String(d.error||'');
-    if(e==='SIN_LLAVE'){return ['err','Falta crear el secreto ANTHROPIC_API_KEY en Supabase (Edge Functions › Secrets).'];}
+    if(e==='SIN_LLAVE'){return ['err','Falta crear el secreto LLM_API_KEY en Supabase (Edge Functions › Secrets).'];}
     if(e==='NO_COMPROBANTE'){return ['err','Esta imagen no parece el comprobante de una transacción.'];}
     if(e==='SESION'){return ['err','Tu sesión se cerró. Vuelve a entrar.'];}
     return ['err',(d.detalle||e||'No se pudo registrar.')];}
@@ -2386,7 +2386,7 @@ try{if('serviceWorker' in navigator&&location.protocol==='https:'){window.addEve
       return r.data;
     }).then(function(d){
       if(d&&d.error==='NEEDS_CUENTA'){cpPregunta(f,body,d);return null;}
-      var t=cpTexto(d);cpFin(f,t[0],t[1]);if(d&&d.ok&&d.estado==='NUEVO'||d&&d.ok&&d.estado==='LIGADO'){carga();}return !!(d&&d.ok&&(d.estado==='NUEVO'||d.estado==='LIGADO'));
+      var t=cpTexto(d);cpFin(f,t[0],t[1]);if(d&&d.ok&&d.estado==='NUEVO'||d&&d.ok&&d.estado==='LIGADO'){carga();}return !!(d&&d.ok);
     },function(){cpFin(f,'err','No pude conectar. Revisa tu conexión.');return false;});}
   function cpPregunta(f,body,d){var x=d.datos||{};f.d.className='ex-r war';f.t.textContent='Leí: '+(x.banco&&x.banco!=='Otro'?x.banco:(x.banco_texto||'banco no reconocido'))+(x.valor?' · $'+thou(Math.round(x.valor)):'')+(x.tercero?' · '+x.tercero:'')+(x.fecha?' · '+fechaTxt(x.fecha):'')+(x.digitos_cuenta?' · ····'+x.digitos_cuenta:'')+'. ¿De cuál de tus cuentas es?';
     var q=el('div','cp-q');q.style.cssText='display:flex;gap:8px;flex-wrap:wrap;margin-top:8px';var sel=document.createElement('select');sel.style.cssText='flex:1 1 220px;padding:8px;border-radius:8px;background:var(--surface);color:var(--text);border:1px solid var(--line)';
@@ -2407,8 +2407,8 @@ try{if('serviceWorker' in navigator&&location.protocol==='https:'){window.addEve
     if(CPBUSY){return;}CPBUSY=true;cpBtn('busy');cpMsg('Leyendo… puede tardar unos segundos por archivo.','ok');$u('cp-l').textContent='';
     var lista=Array.prototype.slice.call(fs),hechos=0;
     lista.reduce(function(p,file){return p.then(function(){return cpUno(file).then(function(ok){if(ok){hechos++;}});});},Promise.resolve()).then(function(){
-      CPBUSY=false;cpBtn('fin');$u('cp-f').value='';
-      cpMsg(hechos?('Listo: '+hechos+' comprobante(s) registrado(s).'):'Terminé. Revisa el detalle de cada archivo.',hechos?'ok':'err');});});
+      CPBUSY=false;cpBtn('fin');$u('cp-f').value='';var mal=lista.length-hechos;
+      cpMsg(mal===0?('Listo: '+hechos+' de '+lista.length+' comprobante(s) quedaron cargados.'):(hechos?('Quedaron cargados '+hechos+' de '+lista.length+'. '+mal+' tuvo problema: revisa el detalle de arriba.'):'No quedó cargado ningún comprobante. Revisa el detalle de cada archivo.'),mal===0?'ok':'err');});});
   $u('cu-ex').addEventListener('click',function(){exAbre(true);});
   $u('ex-x').addEventListener('click',function(){exAbre(false);});$u('ex-cn').addEventListener('click',function(){exAbre(false);});$u('ex-sb').addEventListener('click',function(){exAbre(false);});
   $u('ex-go').addEventListener('click',function(){
