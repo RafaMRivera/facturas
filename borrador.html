@@ -2346,7 +2346,8 @@ try{if('serviceWorker' in navigator&&location.protocol==='https:'){window.addEve
   var CP=document.createElement('div');CP.className='ctsh';CP.id='cp-sh';
   CP.innerHTML='<div class="ctsb" id="cp-sb"></div><div class="ctsp cu-sp"><div class="cth2"><b>Subir comprobante</b><button class="mx" id="cp-x" type="button" aria-label="Cerrar">✕</button></div><div class="cu-f2"><div class="hint">Elige la captura de pantalla o el PDF del comprobante que te da la app de tu banco (puedes elegir varios). Se lee, se registra el movimiento sin duplicarlo y el soporte queda en tu Drive con el nombre estándar. Si no reconozco la cuenta, te pregunto.</div><input type="file" id="cp-f" accept="image/*,application/pdf,.pdf" multiple><div class="ex-l" id="cp-l"></div></div><div class="amsg" id="cp-m"></div><div class="ctsa"><button class="btn" id="cp-cn" type="button">Cerrar</button><button class="btn pri" id="cp-go" type="button">Leer y registrar</button></div></div>';
   o.appendChild(CP);
-  var CPBUSY=false;
+  var CPBUSY=false,CPR={tot:0,ok:0,mal:0,pend:0};
+  function cpResumen(){var t=CPR.tot,m;if(CPR.pend>0){cpMsg('Falta elegir la cuenta de '+CPR.pend+' comprobante(s): hazlo arriba con el botón «Registrar en esta cuenta».','ok');return;}if(CPR.mal===0){cpMsg('Listo: '+CPR.ok+' de '+t+' comprobante(s) quedaron cargados.','ok');}else if(CPR.ok){cpMsg('Quedaron cargados '+CPR.ok+' de '+t+'. '+CPR.mal+' tuvo problema: revisa el detalle de arriba.','err');}else{cpMsg('No quedó cargado ningún comprobante. Revisa el detalle de cada archivo.','err');}}
   function cpMsg(t,k){var m=$u('cp-m');m.textContent=t||'';m.className='amsg'+(t?' '+(k||'err'):'');}
   function cpBtn(est){var go=$u('cp-go'),cn=$u('cp-cn');if(est==='ini'){go.style.display='';go.disabled=false;cn.disabled=true;cn.style.opacity='.45';}else if(est==='busy'){go.disabled=true;cn.disabled=true;cn.style.opacity='.45';}else{go.style.display='none';cn.disabled=false;cn.style.opacity='';}}
   function cpAbre(on){if(CPBUSY&&!on){return;}$u('cp-sh').classList.toggle('on',!!on);if(on){$u('cp-f').value='';$u('cp-l').textContent='';cpMsg('');cpBtn('ini');}}
@@ -2384,13 +2385,13 @@ try{if('serviceWorker' in navigator&&location.protocol==='https:'){window.addEve
       if(r.error){return {ok:false,error:'RED',detalle:'No pude conectar con el lector. ¿Está desplegada la función leer-comprobante (quick-action)?'};}
       return r.data;
     }).then(function(d){
-      if(d&&d.error==='NEEDS_CUENTA'){cpPregunta(f,body,d);return null;}
+      if(d&&d.error==='NEEDS_CUENTA'){cpPregunta(f,body,d);return 'P';}
       var t=cpTexto(d);cpFin(f,t[0],t[1]);if(d&&d.ok&&d.estado==='NUEVO'||d&&d.ok&&d.estado==='LIGADO'){carga();}return !!(d&&d.ok);
     },function(){cpFin(f,'err','No pude conectar. Revisa tu conexión.');return false;});}
   function cpPregunta(f,body,d){var x=d.datos||{};f.d.className='ex-r war';f.t.textContent='Leí: '+(x.banco&&x.banco!=='Otro'?x.banco:(x.banco_texto||'banco no reconocido'))+(x.valor?' · $'+thou(Math.round(x.valor)):'')+(x.tercero?' · '+x.tercero:'')+(x.fecha?' · '+fechaTxt(x.fecha):'')+(x.digitos_cuenta?' · ····'+x.digitos_cuenta:'')+'. ¿De cuál de tus cuentas es?';
     var q=el('div','cp-q');q.style.cssText='display:flex;gap:8px;flex-wrap:wrap;margin-top:8px';var sel=document.createElement('select');sel.style.cssText='flex:1 1 220px;padding:8px;border-radius:8px;background:var(--surface);color:var(--text);border:1px solid var(--line)';
     (d.candidatos||[]).forEach(function(c){var op=document.createElement('option');op.value=c.id;op.textContent=c.entidad+(c.apodo&&c.apodo!==c.entidad?' · '+c.apodo:'')+(c.ultimos4?' ····'+c.ultimos4:'');sel.appendChild(op);});
-    var bt=el('button','btn pri','Registrar en esta cuenta');bt.type='button';bt.addEventListener('click',function(){bt.disabled=true;sel.disabled=true;f.d.className='ex-r run';f.t.textContent='Registrando…';var b2={};for(var k in body){b2[k]=body[k];}b2.cuenta_id=Number(sel.value);b2.datos=d.datos;cpLlama(f,b2);});
+    var bt=el('button','btn pri','Registrar en esta cuenta');bt.type='button';bt.addEventListener('click',function(){bt.disabled=true;sel.disabled=true;f.d.className='ex-r run';f.t.textContent='Registrando…';var b2={};for(var k in body){b2[k]=body[k];}b2.cuenta_id=Number(sel.value);b2.datos=d.datos;cpLlama(f,b2).then(function(r){CPR.pend=Math.max(0,CPR.pend-1);if(r===true){CPR.ok++;}else if(r==='P'){CPR.pend++;}else{CPR.mal++;}cpResumen();});});
     q.appendChild(sel);q.appendChild(bt);f.d.appendChild(q);}
   function cpUno(file){var f=cpFila(file.name);
     var esPdf=/\.pdf$/i.test(file.name)||file.type==='application/pdf';
@@ -2404,10 +2405,9 @@ try{if('serviceWorker' in navigator&&location.protocol==='https:'){window.addEve
   $u('cp-go').addEventListener('click',function(){
     var fs=$u('cp-f').files;if(!fs||!fs.length){cpMsg('Primero elige una o más capturas o PDF.');return;}
     if(CPBUSY){return;}CPBUSY=true;cpBtn('busy');cpMsg('Leyendo… puede tardar unos segundos por archivo.','ok');$u('cp-l').textContent='';
-    var lista=Array.prototype.slice.call(fs),hechos=0;
-    lista.reduce(function(p,file){return p.then(function(){return cpUno(file).then(function(ok){if(ok){hechos++;}});});},Promise.resolve()).then(function(){
-      CPBUSY=false;cpBtn('fin');$u('cp-f').value='';var mal=lista.length-hechos;
-      cpMsg(mal===0?('Listo: '+hechos+' de '+lista.length+' comprobante(s) quedaron cargados.'):(hechos?('Quedaron cargados '+hechos+' de '+lista.length+'. '+mal+' tuvo problema: revisa el detalle de arriba.'):'No quedó cargado ningún comprobante. Revisa el detalle de cada archivo.'),mal===0?'ok':'err');});});
+    var lista=Array.prototype.slice.call(fs);CPR={tot:lista.length,ok:0,mal:0,pend:0};
+    lista.reduce(function(p,file){return p.then(function(){return cpUno(file).then(function(r){if(r===true){CPR.ok++;}else if(r==='P'){CPR.pend++;}else{CPR.mal++;}});});},Promise.resolve()).then(function(){
+      CPBUSY=false;cpBtn('fin');$u('cp-f').value='';cpResumen();});});
   $u('cu-ex').addEventListener('click',function(){exAbre(true);});
   $u('ex-x').addEventListener('click',function(){exAbre(false);});$u('ex-cn').addEventListener('click',function(){exAbre(false);});$u('ex-sb').addEventListener('click',function(){exAbre(false);});
   $u('ex-go').addEventListener('click',function(){
