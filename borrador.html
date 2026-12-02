@@ -1014,7 +1014,7 @@ th:first-child,td:first-child{text-align:left}
   body{padding-left:68px}
   #rail{display:flex;flex-direction:column;position:fixed;left:0;top:0;bottom:0;width:68px;z-index:45;padding:14px 10px;gap:6px;box-sizing:border-box;
     background:var(--hd-bg);border-right:1px solid var(--hd-line);overflow:hidden;transition:width .22s cubic-bezier(.2,.8,.2,1),box-shadow .22s}
-  #rail:hover,#rail:focus-within{width:256px;box-shadow:12px 0 40px rgba(0,0,0,.35)}
+  #rail:hover,#rail:has(:focus-visible){width:256px;box-shadow:12px 0 40px rgba(0,0,0,.35)}
   #rail .rl-sp{flex:1}
   #rail .rl-sep{height:1px;background:var(--hd-line);opacity:.35;margin:6px 6px}
   #rail .rl{position:relative;display:flex;align-items:center;gap:14px;width:100%;border:0;background:transparent;color:var(--hd-text);cursor:pointer;font:inherit;font-weight:700;font-size:13.5px;
@@ -1024,9 +1024,9 @@ th:first-child,td:first-child{text-align:left}
   #rail .rl:hover .ri{opacity:1;color:var(--brand)}
   #rail .rl .ri svg{width:21px;height:21px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
   #rail .rl .tx{opacity:0;transform:translateX(-6px);transition:opacity .18s,transform .18s;flex:1;overflow:hidden;text-overflow:ellipsis}
-  #rail:hover .rl .tx,#rail:focus-within .rl .tx{opacity:1;transform:none}
+  #rail:hover .rl .tx,#rail:has(:focus-visible) .rl .tx{opacity:1;transform:none}
   #rail .rl .bg{font-size:10px;font-weight:800;letter-spacing:.04em;padding:2px 7px;border-radius:99px;background:rgba(255,255,255,.14);margin-left:auto;opacity:0;transition:opacity .18s}
-  #rail:hover .rl .bg,#rail:focus-within .rl .bg{opacity:1}
+  #rail:hover .rl .bg,#rail:has(:focus-visible) .rl .bg{opacity:1}
   #rail .rl.on{background:rgba(74,222,128,.14)}
   #rail .rl.on .ri{color:var(--brand);opacity:1}
   #rail .rl.on::before{content:"";position:absolute;left:0;width:4px;height:26px;border-radius:0 4px 4px 0;background:var(--brand)}
@@ -2281,7 +2281,13 @@ try{if('serviceWorker' in navigator&&location.protocol==='https:'){window.addEve
   function pintaFilas(c,ml,filas){var rows=filas.filter(function(m){if(FIL==='todos'){return true;}if(FIL==='pend'){return m.estado!=='OK';}return m.clase===FIL;});
     rows.forEach(function(m){var mes=String(m.fecha).slice(0,7);if(mes!==PAG.gr){PAG.gr=mes;ml.appendChild(el('div','cu-mm',MESC[Number(mes.slice(5))-1].toUpperCase()+' '+mes.slice(0,4)));}
       var r=el('div','cu-mr');var d=el('div','cu-md');d.appendChild(el('b',null,String(Number(String(m.fecha).slice(8,10)))));d.appendChild(el('small',null,MESC[Number(String(m.fecha).slice(5,7))-1]));var hh=horaTxt(m.hora);if(hh){d.appendChild(el('small','cu-hr',hh));}r.appendChild(d);
-      var mid=el('div','cu-mt');mid.appendChild(el('span','cu-mn',m.tercero||'(sin tercero)'));var sub=el('span','cu-ms');
+      var mid=el('div','cu-mt');var nom=m.tercero||m.descripcion||(m.referencia?('Ref. '+m.referencia):'(sin descripción)');mid.appendChild(el('span','cu-mn',nom));
+      var dt=[];var ds=String(m.descripcion||'').replace(/\s+/g,' ').trim();if(ds&&ds.toLowerCase()!==String(nom).toLowerCase()){dt.push(ds);}
+      if(m.referencia&&nom!=='Ref. '+m.referencia){dt.push('Aut./Ref. '+m.referencia);}
+      dt.push(m.origen==='EXTRACTO'?'Del extracto':(m.origen==='CORREO'?'Del comprobante':(m.origen==='MANUAL'?'Manual':'')));
+      dt=dt.filter(Boolean);
+      if(dt.length){var dd=el('span','cu-ms',dt.join(' · '));dd.style.cssText='display:block;font-size:11px;opacity:.75;white-space:nowrap;overflow:hidden;text-overflow:ellipsis';mid.appendChild(dd);}
+      var sub=el('span','cu-ms');
       var tag=null;if(m.estado==='PEND_IDENTIFICAR'){tag=['bd-p',m.cuenta_destino_id===c.id?'Ingreso pendiente por identificar':'Salida pendiente por identificar'];}else if(m.clase==='TRANSFERENCIA'){tag=['bd-t',m.cuenta_destino_id===c.id?'Traslado recibido':'Traslado enviado'];}else if(m.estado==='REVISAR'){tag=['bd-r','Por revisar'];}else if(m.estado!=='OK'){tag=['bd-p','Por clasificar'];}
       if(tag){sub.appendChild(el('i','bd '+tag[0],tag[1]));}else{sub.appendChild(el('span',null,m.clase==='GASTO'?((m.categoria?m.categoria+' · ':'')+(m.subcategoria||'')):(m.fuente_ingreso||'')));}
       mid.appendChild(sub);r.appendChild(mid);
@@ -2296,7 +2302,7 @@ try{if('serviceWorker' in navigator&&location.protocol==='https:'){window.addEve
   function feCierra(){$u('fe-sh').classList.remove('on');}
   $u('fe-x').addEventListener('click',feCierra);$u('fe-cn').addEventListener('click',feCierra);$u('fe-sb').addEventListener('click',feCierra);
   function feBtn(b,on){if(!b){return;}b.className='cu-fe'+(on?' on':' sin');b.textContent=on?'Con F.E':'Sin F.E';}
-  function feAbre(m,ent,btn){var r=$u('fe-r');r.textContent='';r.appendChild(el('b',null,m.tercero||'(sin tercero)'));var h=horaTxt(m.hora);r.appendChild(el('span',null,fechaTxt(m.fecha)+(h?' · '+h:'')+' · '+(ent?'+':'−')+'$'+thou(Number(m.valor))));
+  function feAbre(m,ent,btn){var r=$u('fe-r');r.textContent='';r.appendChild(el('b',null,m.tercero||m.descripcion||'(sin descripción)'));var h=horaTxt(m.hora);r.appendChild(el('span',null,fechaTxt(m.fecha)+(h?' · '+h:'')+' · '+(ent?'+':'−')+'$'+thou(Number(m.valor))));
     var t=$u('fe-t');t.textContent='Buscando la factura…';if(!m.con_factura){$u('fe-sh').classList.add('on');}
     function pesos(v){return '$'+thou(Number(v)||0);}
     function falla(x){var s=String((x.error&&x.error.message)||'');t.textContent=/function|schema cache|app_factura/i.test(s)?'Falta instalar el archivo SIMI_facturas.sql en Supabase.':'No pude consultar la factura. Intenta de nuevo.';}
