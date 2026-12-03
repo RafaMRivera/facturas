@@ -402,6 +402,11 @@ th:first-child,td:first-child{text-align:left}
 #ai-fab .bot{--s:46px;border-radius:14px}
 #ai-fab:after{border-radius:16px}
 #ai-fab>em{position:absolute;top:-2px;right:-2px;width:11px;height:11px;border-radius:50%;background:#4ADE80;box-shadow:0 0 0 2px var(--bg),0 0 8px #4ADE80}
+@media(min-width:701px){#ai-fab{width:68px;height:68px;right:24px;bottom:calc(24px + env(safe-area-inset-bottom))}#ai-fab .bot{--s:64px;border-radius:50%}#ai-fab:after{border-radius:50%}#ai-fab>em{width:14px;height:14px;top:2px;right:2px}}
+@media(max-width:700px){#ai-fab{width:54px;height:54px;right:12px;bottom:calc(14px + env(safe-area-inset-bottom))}#ai-fab .bot{--s:50px;border-radius:50%}#ai-fab:after{border-radius:50%}
+.fabw{padding:0 12px 12px}.fabp{width:50px;height:50px;transform:translateY(-50px)}.fabp svg{width:22px;height:22px}
+#catovl .mdl{padding-bottom:calc(84px + env(safe-area-inset-bottom))}
+.cat-h{flex-wrap:wrap}.cat-h .mini{width:34px;height:34px}}
 /* Pau: robot pixel grande */
 .bot.big{width:auto;height:auto;background:none;box-shadow:none;border-radius:0;display:inline-flex;flex-direction:column;align-items:center;gap:0;animation:pxb 2.5s steps(4) infinite;cursor:pointer}
 .bot.big:before{display:none}
