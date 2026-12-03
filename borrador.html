@@ -1044,7 +1044,7 @@ th:first-child,td:first-child{text-align:left}
 .cu-w .cu-tp{margin-right:34px}
 .cu-pg{display:flex;flex-direction:column;gap:16px;padding-bottom:104px}
 .cu-cats{display:flex;flex-direction:column;gap:6px}
-.cu-cg{display:grid;grid-template-columns:repeat(auto-fit,minmax(290px,1fr));gap:22px;margin-top:10px}
+.cu-cg1{margin-top:4px;max-width:760px}
 .cu-cbh{display:flex;justify-content:space-between;align-items:baseline;gap:10px;font-size:13px;color:var(--muted);padding-bottom:6px;border-bottom:1px solid var(--line);margin-bottom:8px}.cu-cbh b{font-size:16px}
 .cu-cb.gas .cu-cbh b{color:var(--red)}.cu-cb.ing .cu-cbh b{color:var(--ok)}
 .cu-cr{margin:0 0 9px}.cu-crt{display:grid;grid-template-columns:1fr auto 52px;gap:8px;align-items:baseline;font-size:13px}
@@ -2484,6 +2484,7 @@ try{if('serviceWorker' in navigator&&location.protocol==='https:'){window.addEve
     ml.addEventListener('scroll',function(){if(ml.scrollTop+ml.clientHeight>=ml.scrollHeight-140){cargaMas(c,ml,pedido);}});
     cargaMas(c,ml,pedido);
   }
+  var CATV='gas';
   function catsBloque(tit,filas,total,tipo){var b=el('div','cu-cb '+tipo);var hd=el('div','cu-cbh');hd.appendChild(el('span',null,tit));hd.appendChild(el('b',null,mny(Number(total)||0)));b.appendChild(hd);
     if(!filas.length){b.appendChild(el('div','cu-cargando','Sin movimientos de este tipo en el periodo.'));return b;}
     var f2=filas.slice(0,10);if(filas.length>10){var rs=filas.slice(10),sv=0,sn=0;rs.forEach(function(x){sv+=Number(x.valor)||0;sn+=Number(x.movs)||0;});f2.push({nombre:'Otras ('+rs.length+')',valor:sv,movs:sn});}
@@ -2493,8 +2494,11 @@ try{if('serviceWorker' in navigator&&location.protocol==='https:'){window.addEve
   function catsCarga(c,cs){cs.textContent='';cs.appendChild(el('div','cu-cargando','Calculando categorías…'));var R=rango(null),pedido=c.id;
     sb.rpc('app_cuenta_categorias',{p:{cuenta_id:c.id,desde:R.S,hasta:R.E}}).then(function(r){if(pedido!==selId){return;}cs.textContent='';
       if(r.error||!r.data||!r.data.ok){cs.appendChild(el('div','cu-cargando',/function|schema cache|app_cuenta_categorias/i.test(String((r.error&&r.error.message)||''))?'Falta instalar el archivo H24_SIMI_categorias_cuenta.sql en Supabase (SQL Editor > New query > pegar > Run).':'No pude armar las categorías.'));return;}
-      var h=el('div','cu-gt');h.appendChild(el('b',null,'Qué categorías mueven esta cuenta'));h.appendChild(el('small',null,'Del '+dmy(R.S)+' al '+dmy(R.E)+' · valor y % de cada categoría sobre el total. Los traslados entre tus cuentas no cuentan.'));cs.appendChild(h);
-      var gr=el('div','cu-cg');gr.appendChild(catsBloque('Gastos por categoría',r.data.gastos||[],Number(r.data.total_gastos)||0,'gas'));gr.appendChild(catsBloque('Ingresos por fuente',r.data.ingresos||[],Number(r.data.total_ingresos)||0,'ing'));cs.appendChild(gr);
+      var hh=el('div','cu-gh');var h=el('div','cu-gt');h.appendChild(el('b',null,'Consumo por categoría'));h.appendChild(el('small',null,'Del '+dmy(R.S)+' al '+dmy(R.E)+' · valor y % de participación sobre el total. Los traslados entre tus cuentas no cuentan.'));hh.appendChild(h);
+      var tg=el('div','cu-chips');var gr=el('div','cu-cg1');
+      function pintaC(k){CATV=k;gr.textContent='';gr.appendChild(k==='ing'?catsBloque('Ingresos por fuente',r.data.ingresos||[],Number(r.data.total_ingresos)||0,'ing'):catsBloque('Gastos por categoría',r.data.gastos||[],Number(r.data.total_gastos)||0,'gas'));tg.querySelectorAll('.cu-chip2').forEach(function(x){x.classList.toggle('on',x.getAttribute('data-k')===k);});}
+      [['gas','Gastos'],['ing','Ingresos']].forEach(function(t){var bt=el('button','cu-chip2'+(CATV===t[0]?' on':''),t[1]);bt.type='button';bt.setAttribute('data-k',t[0]);bt.addEventListener('click',function(){pintaC(t[0]);});tg.appendChild(bt);});
+      hh.appendChild(tg);cs.appendChild(hh);cs.appendChild(gr);pintaC(CATV);
     },function(){if(pedido!==selId){return;}cs.textContent='';cs.appendChild(el('div','cu-cargando','No pude conectar.'));});}
   var PAG={off:0,fin:false,cargando:false,gr:null};var PG=60;
   function pie(ml,t){quitaPie(ml);ml.appendChild(el('div','cu-pie',t));}
