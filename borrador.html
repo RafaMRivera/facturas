@@ -1044,14 +1044,19 @@ th:first-child,td:first-child{text-align:left}
 .cu-w .cu-tp{margin-right:34px}
 .cu-pg{display:flex;flex-direction:column;gap:16px;padding-bottom:104px}
 .cu-cats{display:flex;flex-direction:column;gap:6px}
-.cu-cg1{margin-top:4px;max-width:760px}
-.cu-cbh{display:flex;justify-content:space-between;align-items:baseline;gap:10px;font-size:13px;color:var(--muted);padding-bottom:6px;border-bottom:1px solid var(--line);margin-bottom:8px}.cu-cbh b{font-size:16px}
+.cu-cg1{margin-top:4px;width:100%}
+.cu-cbh{display:flex;justify-content:space-between;align-items:baseline;gap:10px;font-size:13px;color:var(--muted);padding-bottom:6px;border-bottom:1px solid var(--line);margin-bottom:8px}.cu-cbh b{font-size:17px}
 .cu-cb.gas .cu-cbh b{color:var(--red)}.cu-cb.ing .cu-cbh b{color:var(--ok)}
-.cu-cr{margin:0 0 9px}.cu-crt{display:grid;grid-template-columns:1fr auto 52px;gap:8px;align-items:baseline;font-size:13px}
-.cu-crn{color:var(--head);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.cu-crv{font-weight:700;color:var(--head)}.cu-crp{text-align:right;color:var(--muted);font-size:12px}
-.cu-crb{height:7px;border-radius:99px;background:rgba(127,127,127,.18);margin-top:4px;overflow:hidden}.cu-crb i{display:block;height:100%;border-radius:99px}
-.cu-cb.gas .cu-crb i{background:var(--red)}.cu-cb.ing .cu-crb i{background:var(--ok)}
-.cu-cr.pend .cu-crn{color:#D9A400}.cu-cr.pend .cu-crb i{background:#D9A400}
+.cu-clist{height:440px;overflow-y:auto;overflow-x:hidden;padding-right:6px;scrollbar-width:thin;scrollbar-color:rgba(127,127,127,.5) transparent}
+.cu-clist::-webkit-scrollbar{width:8px}.cu-clist::-webkit-scrollbar-thumb{background:rgba(127,127,127,.45);border-radius:99px}.cu-clist::-webkit-scrollbar-track{background:transparent}
+.cu-cr{--w:50%;--c:248,113,113;display:block;width:100%;text-align:left;font:inherit;color:inherit;margin:0 0 7px;padding:11px 14px;border:0;border-left:4px solid rgb(var(--c));border-radius:12px;cursor:pointer;background:linear-gradient(90deg,rgba(var(--c),.30) 0,rgba(var(--c),.12) calc(var(--w) * .6),rgba(var(--c),0) var(--w)),var(--surface2);transition:filter .15s,transform .15s}
+.cu-cr:hover{filter:brightness(1.12);transform:translateX(2px)}
+.cu-cb.ing .cu-cr{--c:34,197,94}
+.cu-cr.pend{--c:217,164,0}
+.cu-crt{display:grid;grid-template-columns:1fr auto 58px;gap:10px;align-items:baseline;font-size:14px}
+.cu-crn{color:var(--head);font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.cu-crn small{color:var(--muted);font-weight:500;font-size:12px;margin-left:6px}
+.cu-crv{font-weight:800;color:var(--head)}.cu-crp{text-align:right;color:var(--muted);font-size:13px;font-weight:700}
+.cu-tov .mdl{max-width:620px}.cu-tov .cu-clist{height:auto;max-height:62vh}
 .cu-gr{border:1px solid var(--line);background:var(--surface);border-radius:18px;padding:16px 18px;box-shadow:var(--shadow)}
 .cu-gh{display:flex;gap:12px;justify-content:space-between;align-items:flex-start;flex-wrap:wrap;margin-bottom:12px}
 .cu-gt{display:flex;flex-direction:column;gap:2px}.cu-gt b{font-size:15.5px;color:var(--head)}.cu-gt small{font-size:12px;color:var(--muted)}
@@ -2485,18 +2490,34 @@ try{if('serviceWorker' in navigator&&location.protocol==='https:'){window.addEve
     cargaMas(c,ml,pedido);
   }
   var CATV='gas';
-  function catsBloque(tit,filas,total,tipo){var b=el('div','cu-cb '+tipo);var hd=el('div','cu-cbh');hd.appendChild(el('span',null,tit));hd.appendChild(el('b',null,mny(Number(total)||0)));b.appendChild(hd);
-    if(!filas.length){b.appendChild(el('div','cu-cargando','Sin movimientos de este tipo en el periodo.'));return b;}
-    var f2=filas.slice(0,10);if(filas.length>10){var rs=filas.slice(10),sv=0,sn=0;rs.forEach(function(x){sv+=Number(x.valor)||0;sn+=Number(x.movs)||0;});f2.push({nombre:'Otras ('+rs.length+')',valor:sv,movs:sn});}
-    var mx=Math.max.apply(null,f2.map(function(x){return Number(x.valor)||0;}))||1;
-    f2.forEach(function(f){var v=Number(f.valor)||0,pc=total>0?v/total*100:0;var r=el('div','cu-cr'+(f.nombre==='Por clasificar'?' pend':''));var tp=el('div','cu-crt');tp.title=(f.movs||0)+' movimiento'+((f.movs||0)===1?'':'s');tp.appendChild(el('span','cu-crn',f.nombre));tp.appendChild(el('span','cu-crv','$'+thou(v)));tp.appendChild(el('span','cu-crp',(pc>0&&pc<0.1?'<0,1':(Math.round(pc*10)/10).toString().replace('.',','))+'%'));r.appendChild(tp);var bar=el('div','cu-crb');var i=el('i');i.style.width=Math.max(2,v/mx*100)+'%';bar.appendChild(i);r.appendChild(bar);b.appendChild(r);});
+  function pcTxt(pc){return (pc>0&&pc<0.1?'<0,1':(Math.round(pc*10)/10).toString().replace('.',','))+'%';}
+  function filaCat(nombre,v,pc,n,mx,pend,onClick){var r=el('button','cu-cr'+(pend?' pend':''));r.type='button';r.style.setProperty('--w',Math.max(6,v/mx*100)+'%');r.title=n+' registro'+(n===1?'':'s');
+    var tp=el('div','cu-crt');var nm=el('span','cu-crn',nombre);nm.appendChild(el('small',null,'('+n+')'));tp.appendChild(nm);tp.appendChild(el('span','cu-crv','$'+thou(v)));tp.appendChild(el('span','cu-crp',pcTxt(pc)));r.appendChild(tp);if(onClick){r.addEventListener('click',onClick);}return r;}
+  function catsBloque(tit,filas,total,tipo,c,R){var b=el('div','cu-cb '+tipo);var hd=el('div','cu-cbh');hd.appendChild(el('span',null,tit+' · '+filas.length+(filas.length===1?' categoría':' categorías')));hd.appendChild(el('b',null,mny(Number(total)||0)));b.appendChild(hd);
+    var ls=el('div','cu-clist');b.appendChild(ls);
+    if(!filas.length){ls.appendChild(el('div','cu-cargando','Sin movimientos de este tipo en el periodo.'));return b;}
+    var mx=Math.max.apply(null,filas.map(function(x){return Number(x.valor)||0;}))||1;
+    filas.forEach(function(f){var v=Number(f.valor)||0,pc=total>0?v/total*100:0;ls.appendChild(filaCat(f.nombre,v,pc,Number(f.movs)||0,mx,f.nombre==='Por clasificar',function(){catsTerceros(c,R,tipo,f.nombre,v,pc);}));});
     return b;}
+  function catsTerceros(c,R,tipo,cat,vCat,pcCat){var o=el('div','ovl cu-tov');o.style.display='flex';var m=el('div','mdl');m.style.borderTopColor=tipo==='ing'?'#22c55e':'#f87171';
+    var mh=el('div','mh');var ht=el('div');ht.appendChild(el('h3',null,cat));ht.appendChild(el('div','sub2',(tipo==='ing'?'Ingresos':'Gastos')+' · '+mny(vCat)+' · '+pcTxt(pcCat)+' del total · Del '+dmy(R.S)+' al '+dmy(R.E)));mh.appendChild(ht);
+    var x=el('button','mx','✕');x.type='button';x.setAttribute('aria-label','Cerrar');mh.appendChild(x);m.appendChild(mh);
+    var mb=el('div','mb');var bd=el('div','cu-cb '+tipo);var ls=el('div','cu-clist');ls.appendChild(el('div','cu-cargando','Cargando terceros…'));bd.appendChild(ls);mb.appendChild(bd);m.appendChild(mb);o.appendChild(m);document.body.appendChild(o);
+    function cierra(){document.removeEventListener('keydown',tecla);if(o.parentNode){o.parentNode.removeChild(o);}}
+    function tecla(e){if(e.key==='Escape'){cierra();}}
+    x.addEventListener('click',cierra);o.addEventListener('click',function(e){if(e.target===o){cierra();}});document.addEventListener('keydown',tecla);
+    sb.rpc('app_cuenta_categoria_terceros',{p:{cuenta_id:c.id,desde:R.S,hasta:R.E,tipo:tipo,categoria:cat}}).then(function(r){ls.textContent='';
+      if(r.error||!r.data||!r.data.ok){ls.appendChild(el('div','cu-cargando',/function|schema cache|app_cuenta_categoria_terceros/i.test(String((r.error&&r.error.message)||''))?'Falta instalar el archivo H25_SIMI_categoria_terceros.sql en Supabase (SQL Editor > New query > pegar > Run).':'No pude armar el detalle.'));return;}
+      var T=r.data.terceros||[],tot=Number(r.data.total)||0;if(!T.length){ls.appendChild(el('div','cu-cargando','Sin terceros en esta categoría.'));return;}
+      var mx=Math.max.apply(null,T.map(function(t){return Number(t.valor)||0;}))||1;
+      T.forEach(function(t){var v=Number(t.valor)||0;var fr=filaCat(t.nombre,v,tot>0?v/tot*100:0,Number(t.movs)||0,mx,false,null);fr.style.cursor='default';ls.appendChild(fr);});
+    },function(){ls.textContent='';ls.appendChild(el('div','cu-cargando','No pude conectar.'));});}
   function catsCarga(c,cs){cs.textContent='';cs.appendChild(el('div','cu-cargando','Calculando categorías…'));var R=rango(null),pedido=c.id;
     sb.rpc('app_cuenta_categorias',{p:{cuenta_id:c.id,desde:R.S,hasta:R.E}}).then(function(r){if(pedido!==selId){return;}cs.textContent='';
       if(r.error||!r.data||!r.data.ok){cs.appendChild(el('div','cu-cargando',/function|schema cache|app_cuenta_categorias/i.test(String((r.error&&r.error.message)||''))?'Falta instalar el archivo H24_SIMI_categorias_cuenta.sql en Supabase (SQL Editor > New query > pegar > Run).':'No pude armar las categorías.'));return;}
-      var hh=el('div','cu-gh');var h=el('div','cu-gt');h.appendChild(el('b',null,'Consumo por categoría'));h.appendChild(el('small',null,'Del '+dmy(R.S)+' al '+dmy(R.E)+' · valor y % de participación sobre el total. Los traslados entre tus cuentas no cuentan.'));hh.appendChild(h);
+      var hh=el('div','cu-gh');var h=el('div','cu-gt');h.appendChild(el('b',null,'Consumo por categoría'));h.appendChild(el('small',null,'Del '+dmy(R.S)+' al '+dmy(R.E)+' · valor y % de participación sobre el total. Toca una categoría para ver el detalle por tercero. Los traslados entre tus cuentas no cuentan.'));hh.appendChild(h);
       var tg=el('div','cu-chips');var gr=el('div','cu-cg1');
-      function pintaC(k){CATV=k;gr.textContent='';gr.appendChild(k==='ing'?catsBloque('Ingresos por fuente',r.data.ingresos||[],Number(r.data.total_ingresos)||0,'ing'):catsBloque('Gastos por categoría',r.data.gastos||[],Number(r.data.total_gastos)||0,'gas'));tg.querySelectorAll('.cu-chip2').forEach(function(x){x.classList.toggle('on',x.getAttribute('data-k')===k);});}
+      function pintaC(k){CATV=k;gr.textContent='';gr.appendChild(k==='ing'?catsBloque('Ingresos por fuente',r.data.ingresos||[],Number(r.data.total_ingresos)||0,'ing',c,R):catsBloque('Gastos por categoría',r.data.gastos||[],Number(r.data.total_gastos)||0,'gas',c,R));tg.querySelectorAll('.cu-chip2').forEach(function(x){x.classList.toggle('on',x.getAttribute('data-k')===k);});}
       [['gas','Gastos'],['ing','Ingresos']].forEach(function(t){var bt=el('button','cu-chip2'+(CATV===t[0]?' on':''),t[1]);bt.type='button';bt.setAttribute('data-k',t[0]);bt.addEventListener('click',function(){pintaC(t[0]);});tg.appendChild(bt);});
       hh.appendChild(tg);cs.appendChild(hh);cs.appendChild(gr);pintaC(CATV);
     },function(){if(pedido!==selId){return;}cs.textContent='';cs.appendChild(el('div','cu-cargando','No pude conectar.'));});}
