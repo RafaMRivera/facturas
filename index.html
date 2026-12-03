@@ -3142,8 +3142,8 @@ try{if('serviceWorker' in navigator&&location.protocol==='https:'){window.addEve
     function dibuja(){if(box.__cont&&box.__cont.parentNode){box.__cont.parentNode.removeChild(box.__cont);}var cont=el('div','cu-zc');box.__cont=cont;box.appendChild(cont);
     var mob=window.innerWidth<700;var W=Math.max(320,box.clientWidth||760)*ZOOMV,H=mob?340:420,pl=mob?74:92,pr=mob?14:24,pt=mob?44:50,pb=34;
     function nt(a,b,n){var span=b-a||1;var raw=span/n;var p=Math.pow(10,Math.floor(Math.log(raw)/Math.LN10));var f=raw/p;var st=(f<=1?1:f<=2?2:f<=2.5?2.5:f<=5?5:10)*p;var lo=Math.floor(a/st)*st,hi=Math.ceil(b/st)*st;var r=[];for(var v=lo;v<=hi+st/2;v+=st){r.push(Math.round(v*100)/100);}return r;}
-    var CAT=!!d.cat;var hP=CAT?0:(mob?58:74),hD=CAT?0:(mob?86:104),hBot=mob?150:196,gp=CAT?0:34;pt=mob?30:34;H=pt+(CAT?0:(hP+gp+hD+gp))+(CAT?22:0)+hBot+pb;
-    var TP=pt+(CAT?0:20),BP=TP+hP,TD=BP+(CAT?0:gp+20),BD=TD+hD,T2=CAT?pt+22:BD+gp+20,B2=T2+hBot;H=B2+pb;
+    var CAT=!!d.cat;var hP=CAT?0:(mob?58:74),hD=CAT?0:(mob?86:104),hBot=mob?150:196,gp=CAT?0:22;pt=mob?24:26;H=pt+(CAT?0:(hP+gp+hD+gp))+(CAT?22:0)+hBot+pb;
+    var TP=pt+(CAT?0:10),BP=TP+hP,TD=BP+(CAT?0:gp),BD=TD+hD,T2=CAT?pt+8:BD+gp,B2=T2+hBot;H=B2+pb;
     var CA=getComputedStyle(document.documentElement).getPropertyValue('--chart-a').trim()||'#4ADE80',CR=getComputedStyle(document.documentElement).getPropertyValue('--red').trim()||'#F87171',CS=getComputedStyle(document.documentElement).getPropertyValue('--surface').trim()||'#12281c',CT=getComputedStyle(document.documentElement).getPropertyValue('--text').trim()||'#e8f3ec',CM=getComputedStyle(document.documentElement).getPropertyValue('--muted').trim()||'#8a9a90';
     var gw=(W-pl-pr)/nD;function XC(i){return pl+(i+.5)*gw;}
     var ns='http://www.w3.org/2000/svg';var svg=document.createElementNS(ns,'svg');svg.setAttribute('width',W);svg.setAttribute('height',H);svg.setAttribute('viewBox','0 0 '+W+' '+H);svg.setAttribute('class','cu-svg');svg.style.maxWidth='none';svg.style.cursor='pointer';if(ZOOMV>1){svg.style.width=W+'px';svg.style.touchAction='pan-x pan-y';}svg.setAttribute('role','img');svg.setAttribute('aria-label','Por día: variación del saldo al cierre, ingresos y gastos de '+(c.apodo||c.entidad));
@@ -3170,20 +3170,22 @@ try{if('serviceWorker' in navigator&&location.protocol==='https:'){window.addEve
     if(!CAT){
       /* 1) variación porcentual del saldo (paleta) */
       var pc=D.map(function(x,i){var rf=refDe(i);return Math.abs(rf)<1?null:(x.s-rf)/Math.abs(rf)*100;});var pm=0;pc.forEach(function(v){if(v!=null){pm=Math.max(pm,Math.min(100,Math.abs(v)));}});pm=Math.max(pm,5);
-      var YP=Yo(TP+8,hP-16,-pm,pm);titulo(TP-8,'Δ% del saldo al cierre frente a '+RLB[REFV]);eje(YP,[-pm,0,pm],function(v){return v===0?'0%':(v>0?'+':'−')+Math.round(Math.abs(v))+'%';});cero(YP(0));
+      var YP=Yo(TP+8,hP-16,-pm,pm);cero(YP(0));
       D.forEach(function(x,i){var v=pc[i];if(v==null||Math.abs(v)<.05){return;}var cv=Math.max(-pm,Math.min(pm,v)),yy=YP(cv);sv('line',{x1:XC(i),x2:XC(i),y1:YP(0),y2:yy,stroke:colS(i),'stroke-width':1.4});sv('circle',{cx:XC(i),cy:yy,r:Math.min(3.2,Math.max(1.6,gw*.35)),fill:colS(i)});if(rotu||Math.abs(cv)>pm*.5){lb('p',XC(i),cv>=0?yy-5:yy+12,pctV(v));}});
       /* 2) variación en pesos del saldo (barras verde/rojo) */
       var dd=D.map(function(x,i){return dl(i);});var dmn=Math.min.apply(null,dd.concat(0)),dmx=Math.max.apply(null,dd.concat(0));if(dmx===dmn){dmx+=1;}var tkd=nt(dmn,dmx*1.12,3);dmn=tkd[0];dmx=tkd[tkd.length-1];var YD=Yo(TD,hD,dmn,dmx);
-      titulo(TD-8,'Δ saldo al cierre ($): verde si sube, rojo si baja');eje(YD,tkd,function(v){return v===0?'$0':cortoV(v,true);});cero(YD(0));
+      cero(YD(0));
       var bwd=Math.max(1.5,Math.min(gw*.7,30));var mxd=Math.max(Math.abs(dmn),Math.abs(dmx));
       D.forEach(function(x,i){var v=dd[i];if(Math.abs(v)<.5){return;}var yy=YD(v),y00=YD(0);sv('rect',{x:(XC(i)-bwd/2).toFixed(1),y:Math.min(yy,y00).toFixed(1),width:bwd.toFixed(1),height:Math.max(.8,Math.abs(yy-y00)).toFixed(1),fill:colS(i),rx:Math.min(2,bwd/3)});if(rotu||Math.abs(v)>mxd*.55){lb('d',XC(i),v>=0?yy-4:yy+11,cortoV(v,true));}});
     }
     /* 3) ingresos y gastos por día (gastos en rojo a la izquierda, ingresos en verde a la derecha) */
     var mx2=0;D.forEach(function(x){mx2=Math.max(mx2,CAT?(d.cat.tipo==='ing'?x.ei:x.oi):Math.max(x.ei,x.oi));});if(mx2===0){mx2=1;}var tk2=nt(0,mx2*1.12,4);mx2=tk2[tk2.length-1];var Y2=Yo(T2,hBot,0,mx2);var y0=Y2(0);
-    titulo(T2-8,CAT?(d.cat.tipo==='ing'?'Ingresos del filtro, por día':'Gastos del filtro, por día'):'Ingresos y gastos de cada día');eje(Y2,tk2,ax);
-    var bw2=Math.max(1.2,Math.min(gw*(CAT?.7:.38),CAT?30:15)),sep=Math.min(1.2,gw*.05);
+    eje(Y2,tk2,ax);
+    var bw2=Math.max(1.5,Math.min(gw*(CAT?.7:.6),CAT?30:24)),sh=CAT?0:bw2*.24;
     D.forEach(function(x,i){var cx=XC(i);function barra(v,col,off){if(!(v>0)){return;}var yy=Y2(v);sv('rect',{x:(cx+off).toFixed(1),y:yy.toFixed(1),width:bw2.toFixed(1),height:Math.max(.8,y0-yy).toFixed(1),rx:Math.min(2,bw2/3),fill:col});if(rotu||v>mx2*.5){lb('b'+(col===CA?'i':'g'),cx+off+bw2/2,yy-3,cortoV(v));}}
-      if(CAT){barra(d.cat.tipo==='ing'?x.ei:x.oi,d.cat.tipo==='ing'?CA:CR,-bw2/2);}else{barra(x.oi,CR,-bw2-sep/2);barra(x.ei,CA,sep/2);}});
+      if(CAT){barra(d.cat.tipo==='ing'?x.ei:x.oi,d.cat.tipo==='ing'?CA:CR,-bw2/2);}else{
+        if(x.oi>0){var yg=Y2(x.oi);sv('rect',{x:(cx-bw2/2-sh).toFixed(1),y:yg.toFixed(1),width:bw2.toFixed(1),height:Math.max(.8,y0-yg).toFixed(1),rx:Math.min(2,bw2/4),fill:CS,'fill-opacity':.55,stroke:CR,'stroke-width':1.5});if(rotu||x.oi>mx2*.5){lb('bg',cx-bw2/2-sh+bw2/2,yg-3,cortoV(x.oi));}}
+        if(x.ei>0){var yi=Y2(x.ei);sv('rect',{x:(cx-bw2/2+sh).toFixed(1),y:yi.toFixed(1),width:bw2.toFixed(1),height:Math.max(.8,y0-yi).toFixed(1),rx:Math.min(2,bw2/4),fill:CA});if(rotu||x.ei>mx2*.5){lb('bi',cx-bw2/2+sh+bw2/2,yi-3,cortoV(x.ei));}}}});
     cero(y0);
     var wrap=el('div','cu-ch');wrap.style.overflowX='auto';wrap.appendChild(svg);var tip=el('div','cu-tp2');tip.style.display='none';wrap.appendChild(tip);box.__wrap=wrap;
     var zt=el('div','cu-zt');var zl=el('span',null,'Zoom '+Math.round(ZOOMV*100)+'%');zt.appendChild(zl);
