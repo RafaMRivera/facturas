@@ -1326,6 +1326,20 @@ html body .card .lbl{font-size:9.5px}
 @media(min-width:1101px){.cu-kc[data-op]{position:relative;overflow:visible}.cu-kc[data-op]::after{content:attr(data-op);position:absolute;right:-17px;top:50%;transform:translateY(-50%);width:22px;height:22px;border-radius:50%;background:var(--surface);border:1px solid var(--line);color:var(--head);font-weight:900;font-size:14px;line-height:20px;text-align:center;z-index:2}}
 .cu-kc.cl{transition:transform .18s ease,box-shadow .18s ease}.cu-kc.cl:hover,.cu-kc.cl:focus-visible{transform:translateY(-3px);box-shadow:0 8px 22px rgba(0,0,0,.32)}
 @media(max-width:700px){.cu-eq{font-size:10.5px;gap:2px 8px}.cu-cmp{font-size:10px;gap:4px}}
+
+/* ===== Detalle de movimientos del día: contraste en claro y oscuro ===== */
+html[data-theme=light] .cu-dr{background:#F3F8F5!important;border:1px solid #D3E3D9;border-left-width:4px}
+html[data-theme=light] .cu-dr.m-in{background:#E1F3E8!important;border-left-color:#16A34A}
+html[data-theme=light] .cu-dr.m-out{background:#FCE9E6!important;border-left-color:#DC2626}
+html[data-theme=light] .cu-dr.m-tr{background:#E0F2FB!important;border-left-color:#0284C7}
+html[data-theme=light] .cu-dr .cu-dn b{color:#04210F!important}html[data-theme=light] .cu-dr .cu-dn small{color:#3F4D45!important}
+html[data-theme=light] .cu-dr.m-in .cu-dv{color:#0A5C36!important}html[data-theme=light] .cu-dr.m-out .cu-dv{color:#B3261E!important}html[data-theme=light] .cu-dr.m-tr .cu-dv{color:#0369A1!important}
+html[data-theme=dark] .cu-dr{background:#0E2A1C!important;border:1px solid rgba(255,255,255,.12);border-left-width:4px}
+html[data-theme=dark] .cu-dr.m-in{background:#0F4027!important;border-left-color:#22C55E}
+html[data-theme=dark] .cu-dr.m-out{background:#4A1D22!important;border-left-color:#F87171}
+html[data-theme=dark] .cu-dr.m-tr{background:#0D3B50!important;border-left-color:#38BDF8}
+html[data-theme=dark] .cu-dr .cu-dn b{color:#FFFFFF!important}html[data-theme=dark] .cu-dr .cu-dn small{color:#D6E4DB!important}
+html[data-theme=dark] .cu-dr.m-in .cu-dv{color:#6EE7A0!important}html[data-theme=dark] .cu-dr.m-out .cu-dv{color:#FF9B9B!important}html[data-theme=dark] .cu-dr.m-tr .cu-dv{color:#7DD3FC!important}
 </style>
 </head>
 <body>
@@ -3144,7 +3158,7 @@ try{if('serviceWorker' in navigator&&location.protocol==='https:'){window.addEve
     function nt(a,b,n){var span=b-a||1;var raw=span/n;var p=Math.pow(10,Math.floor(Math.log(raw)/Math.LN10));var f=raw/p;var st=(f<=1?1:f<=2?2:f<=2.5?2.5:f<=5?5:10)*p;var lo=Math.floor(a/st)*st,hi=Math.ceil(b/st)*st;var r=[];for(var v=lo;v<=hi+st/2;v+=st){r.push(Math.round(v*100)/100);}return r;}
     var CAT=!!d.cat;var hP=CAT?0:(mob?58:74),hD=CAT?0:(mob?86:104),hBot=mob?150:196,gp=CAT?0:22;pt=mob?24:26;H=pt+(CAT?0:(hP+gp+hD+gp))+(CAT?22:0)+hBot+pb;
     var TP=pt+(CAT?0:10),BP=TP+hP,TD=BP+(CAT?0:gp),BD=TD+hD,T2=CAT?pt+8:BD+gp,B2=T2+hBot;H=B2+pb;
-    var CA=getComputedStyle(document.documentElement).getPropertyValue('--chart-a').trim()||'#4ADE80',CR=getComputedStyle(document.documentElement).getPropertyValue('--red').trim()||'#F87171',CS=getComputedStyle(document.documentElement).getPropertyValue('--surface').trim()||'#12281c',CT=getComputedStyle(document.documentElement).getPropertyValue('--text').trim()||'#e8f3ec',CM=getComputedStyle(document.documentElement).getPropertyValue('--muted').trim()||'#8a9a90';
+    var CA='var(--chart-a)',CR='var(--red)',CS='var(--surface)',CT='var(--text)',CM='var(--muted)';
     var gw=(W-pl-pr)/nD;function XC(i){return pl+(i+.5)*gw;}
     var ns='http://www.w3.org/2000/svg';var svg=document.createElementNS(ns,'svg');svg.setAttribute('width',W);svg.setAttribute('height',H);svg.setAttribute('viewBox','0 0 '+W+' '+H);svg.setAttribute('class','cu-svg');svg.style.maxWidth='none';svg.style.cursor='pointer';if(ZOOMV>1){svg.style.width=W+'px';svg.style.touchAction='pan-x pan-y';}svg.setAttribute('role','img');svg.setAttribute('aria-label','Por día: variación del saldo al cierre, ingresos y gastos de '+(c.apodo||c.entidad));
     function sv(tag,at,txt){var e=document.createElementNS(ns,tag);for(var kk in at){e.setAttribute(kk,at[kk]);}if(txt!=null){e.textContent=txt;}svg.appendChild(e);return e;}
