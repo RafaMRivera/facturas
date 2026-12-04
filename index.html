@@ -2969,13 +2969,29 @@ try{if('serviceWorker' in navigator&&location.protocol==='https:'){window.addEve
   function mcAbre(m,done){var esG=m.clase==='GASTO';$u('mc-sh').classList.toggle('gas',esG);MCX={m:m,done:done,sub:m.subcategoria_id||null,fte:m.fuente_ingreso_id||null,subN:m.subcategoria||'',catN:m.categoria||'',fteN:m.fuente_ingreso||''};
     $u('mc-h').textContent=esG?'Categoría del gasto':'Fuente del ingreso';
     var r=$u('mc-r');r.textContent='';r.appendChild(el('b',null,m.tercero||m.descripcion||'(sin descripción)'));var h=horaTxt(m.hora);r.appendChild(el('span',null,fechaTxt(m.fecha)+(h?' · '+h:'')+' · '+(esG?'−':'+')+'$'+thou(Number(m.valor))));
-    var trb=el('button','mc-b mc-ok',esG?'Es un traslado enviado':'Es un traslado recibido');trb.type='button';trb.style.cssText='display:block;margin-top:8px';trb.title=esG?'Toca si esta salida fue un traslado, no un gasto':'Toca si esta entrada fue un traslado, no un ingreso';
-    trb.addEventListener('click',function(){trb.disabled=true;mcMsg('');sb.rpc('app_movimiento_a_traslado',{p:{id:m.id}}).then(function(x){trb.disabled=false;
-      if(x.error||!x.data||!x.data.ok){mcMsg(/function|schema cache|app_movimiento_a/i.test(String((x.error&&x.error.message)||''))?'Falta instalar el archivo M2_SIMI_movimiento_a_traslado.sql en Supabase (SQL Editor > New query > pegar > Run).':((x.data&&x.data.error)||'No se pudo convertir. Intenta de nuevo.'),'err');return;}
+    var trb=el('button','mc-b mc-ok',m._tr?(esG?'Indicar la cuenta de destino':'Indicar la cuenta de origen'):(esG?'Es un traslado enviado':'Es un traslado recibido'));trb.type='button';trb.style.cssText='display:block;margin-top:8px';trb.title=esG?'Toca si esta salida fue un traslado a otra cuenta tuya, no un gasto':'Toca si esta entrada fue un traslado desde otra cuenta tuya, no un ingreso';
+    var tp=el('div',null);tp.style.cssText='display:none;margin-top:8px;padding:10px;border:1px solid var(--line);border-radius:10px';
+    tp.appendChild(el('div',null,esG?'¿A qué cuenta tuya lo enviaste?':'¿De qué cuenta tuya llegó?'));
+    var ts=document.createElement('select');ts.style.cssText='width:100%;margin:8px 0;padding:9px;border-radius:8px;background:var(--surface);color:var(--text);border:1px solid var(--line)';
+    var o0=document.createElement('option');o0.value='';o0.textContent='Elige la cuenta…';ts.appendChild(o0);tp.appendChild(ts);
+    var tok=el('button','mc-b mc-ok','Guardar traslado');tok.type='button';tok.disabled=true;tp.appendChild(tok);
+    var tno=null;if(!m._tr){tno=el('button','mc-b','No sé cuál: dejarlo pendiente');tno.type='button';tno.style.cssText='margin-left:8px';tp.appendChild(tno);}
+    var cargada=false;
+    function trFalla(x,arch){mcMsg(/function|schema cache|app_traslado_a|app_movimiento_a/i.test(String((x&&x.error&&x.error.message)||''))?'Falta instalar el archivo '+arch+' en Supabase (SQL Editor > New query > pegar > Run).':((x&&x.data&&x.data.error)||'No se pudo convertir. Intenta de nuevo.'),'err');}
+    trb.addEventListener('click',function(){var ver=tp.style.display==='none';tp.style.display=ver?'block':'none';if(ver&&!cargada){cargada=true;sb.rpc('app_cuentas_listar').then(function(q){var L=(q.data&&q.data.cuentas)||[];L.forEach(function(c){if(c.id===m.cuenta_id){return;}var op=document.createElement('option');op.value=String(c.id);op.textContent=(c.apodo||c.entidad||'Cuenta')+(c.ultimos4?' · ····'+c.ultimos4:'');ts.appendChild(op);});},function(){cargada=false;mcMsg('No pude cargar tus cuentas. Revisa tu conexión.','err');});}});
+    ts.addEventListener('change',function(){tok.disabled=!ts.value;});
+    tok.addEventListener('click',function(){tok.disabled=true;mcMsg('');sb.rpc('app_traslado_a_cuenta',{p:{id:m.id,otra_cuenta_id:Number(ts.value)}}).then(function(x){tok.disabled=!ts.value;
+      if(x.error||!x.data||!x.data.ok){trFalla(x,'M3_SIMI_traslado_entre_cuentas.sql');return;}
+      var d=x.data;m.clase='TRANSFERENCIA';m.cuenta_id=d.cuenta_id;m.cuenta_destino_id=d.cuenta_destino_id;m.estado='OK';m.subcategoria_id=null;m.subcategoria=null;m.categoria=null;m.fuente_ingreso_id=null;m.fuente_ingreso=null;m.descripcion=d.descripcion;
+      if(m._orig){Object.assign(m._orig,{clase:'TRANSFERENCIA',cuenta_id:d.cuenta_id,cuenta_destino_id:d.cuenta_destino_id,estado:'OK',descripcion:d.descripcion});}
+      mcCierra();if(done){done(1);}
+    },function(){tok.disabled=!ts.value;mcMsg('No pude conectar. Revisa tu conexión.','err');});});
+    if(tno){tno.addEventListener('click',function(){tno.disabled=true;mcMsg('');sb.rpc('app_movimiento_a_traslado',{p:{id:m.id}}).then(function(x){tno.disabled=false;
+      if(x.error||!x.data||!x.data.ok){trFalla(x,'M2_SIMI_movimiento_a_traslado.sql');return;}
       m.clase='TRANSFERENCIA';m.cuenta_id=x.data.cuenta_id;m.cuenta_destino_id=x.data.cuenta_destino_id;m.estado='PEND_IDENTIFICAR';m.subcategoria_id=null;m.subcategoria=null;m.categoria=null;m.fuente_ingreso_id=null;m.fuente_ingreso=null;
       mcCierra();if(done){done(0);}
-    },function(){trb.disabled=false;mcMsg('No pude conectar. Revisa tu conexión.','err');});});
-    if(!m._tr){r.appendChild(trb);}
+    },function(){tno.disabled=false;mcMsg('No pude conectar. Revisa tu conexión.','err');});});}
+    r.appendChild(trb);r.appendChild(tp);
     var B=$u('mc-b');B.textContent='';var go=$u('mc-go');go.disabled=true;go.textContent='Guardar';mcMsg('');B.appendChild(el('div','cu-cargando','Cargando…'));$u('mc-sh').classList.add('on');
     function listo(){go.disabled=!(esG?MCX.sub:MCX.fte);}
     function regla(){var key=String(m.tercero||m.descripcion||'').trim();if(!key){return;}var w=el('label','mc-rg');var cb=document.createElement('input');cb.type='checkbox';cb.id='mc-rg-c';cb.checked=true;w.appendChild(cb);w.appendChild(el('span',null,'Recordar «'+key+'» y aplicar esta '+(esG?'categoría':'fuente')+' a los demás movimientos por clasificar (de todas tus cuentas).'));B.appendChild(w);}
