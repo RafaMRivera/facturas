@@ -1341,6 +1341,11 @@ html[data-theme=dark] .cu-dr.m-tr{background:#0D3B50!important;border-left-color
 html[data-theme=dark] .cu-dr .cu-dn b{color:#FFFFFF!important}html[data-theme=dark] .cu-dr .cu-dn small{color:#D6E4DB!important}
 html[data-theme=dark] .cu-dr.m-in .cu-dv{color:#6EE7A0!important}html[data-theme=dark] .cu-dr.m-out .cu-dv{color:#FF9B9B!important}html[data-theme=dark] .cu-dr.m-tr .cu-dv{color:#7DD3FC!important}
 @media(max-width:700px){.ctsh.on .ctsp{bottom:calc(60px + env(safe-area-inset-bottom));border-radius:18px;max-height:calc(100vh - 150px);max-height:calc(100dvh - 150px - env(safe-area-inset-bottom));overflow-y:auto;overscroll-behavior:contain}body:has(.ctsh.on) .cu-fab{display:none!important}}
+/* Cuentas: el botón + queda por encima de la lista (no lo tapa el encabezado del mes) y la lista llega hasta abajo sin hueco vacío */
+#cuovl .fabw{z-index:6}
+#cuovl .cu-pg{padding-bottom:12px}
+#cuovl .cu-ml{padding-bottom:76px;scroll-padding-bottom:76px}
+@media(max-width:700px){#cuovl .cu-pg{padding-bottom:4px}#cuovl .cu-ml{max-height:none}}
 </style>
 </head>
 <body>
