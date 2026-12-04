@@ -2992,6 +2992,7 @@ try{if('serviceWorker' in navigator&&location.protocol==='https:'){window.addEve
       mcCierra();if(done){done(0);}
     },function(){tno.disabled=false;mcMsg('No pude conectar. Revisa tu conexión.','err');});});}
     r.appendChild(trb);r.appendChild(tp);
+    if(m._tr){trb.style.display='none';trb.click();}   // vino de tocar la etiqueta del traslado: la lista de cuentas sale abierta
     var B=$u('mc-b');B.textContent='';var go=$u('mc-go');go.disabled=true;go.textContent='Guardar';mcMsg('');B.appendChild(el('div','cu-cargando','Cargando…'));$u('mc-sh').classList.add('on');
     function listo(){go.disabled=!(esG?MCX.sub:MCX.fte);}
     function regla(){var key=String(m.tercero||m.descripcion||'').trim();if(!key){return;}var w=el('label','mc-rg');var cb=document.createElement('input');cb.type='checkbox';cb.id='mc-rg-c';cb.checked=true;w.appendChild(cb);w.appendChild(el('span',null,'Recordar «'+key+'» y aplicar esta '+(esG?'categoría':'fuente')+' a los demás movimientos por clasificar (de todas tus cuentas).'));B.appendChild(w);}
