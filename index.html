@@ -2715,6 +2715,7 @@ try{if('serviceWorker' in navigator&&location.protocol==='https:'){window.addEve
       if(d.estado==='NUEVO'){return ['ok','Registrado'+cu+' · '+res+'.'+dr];}
       if(d.estado==='LIGADO'){return ['ok','Ya estaba por extracto o correo: le asocié este soporte'+cu+' · '+res+'.'+dr];}
       if(d.estado==='YA_ESTABA'){return ['sk','Ya estaba registrado'+cu+' · '+res+'.'+dr];}
+      if(d.estado==='DUPLICADO'){return ['sk','No lo registré: ya existe un movimiento igual (misma fecha, valor y cuenta)'+cu+' · '+res+'. Búscalo en Mis cuentas (movimiento '+(d.id||'')+').'];}
       if(d.estado==='BOLSILLO'){return ['ok','Traslado de bolsillo registrado'+cu+' · '+res+'.'+dr];}
       if(d.estado==='ANTES_DE_2026'){return ['sk','Omitido: es anterior a 2026.'];}
       return ['ok','Listo · '+res+'.'+dr];}
