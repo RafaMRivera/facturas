@@ -1363,6 +1363,7 @@ html[data-theme=dark] .cu-dr.m-in .cu-dv{color:#6EE7A0!important}html[data-theme
 <button type="button" role="menuitem" id="mi-th"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M2 12h2M20 12h2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg><span>Tema (claro / oscuro)</span></button>
 <button type="button" role="menuitem" id="mi-inst"><svg viewBox="0 0 24 24"><path d="M12 3v12M7 10l5 5 5-5M5 20h14"/></svg><span>Instalar la app en el celular</span></button>
 <button type="button" role="menuitem" id="mi-key"><svg viewBox="0 0 24 24"><circle cx="8" cy="15" r="4"/><path d="M10.8 12.2 20 3M16 7l3 3M14 9l2 2"/></svg><span>Configuración de llaves Bre-B</span></button>
+<button type="button" role="menuitem" id="mi-ej"><svg viewBox="0 0 24 24"><rect x="4" y="3" width="16" height="18" rx="2"/><path d="M8 8h8M8 12h8M8 16h5"/></svg><span>Comprobantes de ejemplo</span></button>
 </div>
 <script>(function(){var map={'mm-rl-cta':'rl-cta','mm-rl-tab':'rl-tab','mm-b-emp':'b-emp'};Object.keys(map).forEach(function(k){var b=document.getElementById(k);if(b){b.addEventListener('click',function(){cierra();var t=document.getElementById(map[k]);if(t){t.click();}});}});
 var mb=document.getElementById('mm-menu'),mm=document.getElementById('mmenu');
@@ -1375,6 +1376,7 @@ function clic(id){var t=document.getElementById(id);if(t){t.click();}}
 document.getElementById('mi-cat').addEventListener('click',function(){cierra();clic('rl-cat');});
 document.getElementById('mi-th').addEventListener('click',function(){cierra();clic('rl-th');});
 document.getElementById('mi-key').addEventListener('click',function(){cierra();if(window.llavesAbrir){window.llavesAbrir();}});
+document.getElementById('mi-ej').addEventListener('click',function(){cierra();if(window.ejemplosAbrir){window.ejemplosAbrir();}});
 var DIP=null;window.addEventListener('beforeinstallprompt',function(e){e.preventDefault();DIP=e;});
 document.getElementById('mi-inst').addEventListener('click',function(){cierra();
  if(window.matchMedia&&(window.matchMedia('(display-mode: standalone)').matches||navigator.standalone)){alert('La app ya está instalada en este celular.');return;}
@@ -1514,6 +1516,33 @@ document.getElementById('mi-inst').addEventListener('click',function(){cierra();
 </tbody></table></div></div></div>
 </div>
 <div class="ft">Fuente: base Supabase FacturaElectronicaV2, consultada en vivo. · © 2026 FinCash</div>
+<div class="ovl" id="ejovl" style="z-index:52"><div class="mdl" style="max-width:640px"><div class="mh"><div><h3>Comprobantes de ejemplo</h3><div class="sub2">Sube por cada cuenta una captura de un comprobante de ENTRADA (cuando recibes) y otra de SALIDA (cuando envías o pagas). El lector las usa para reconocer el diseño de cada cuenta y leer bien el valor, la comisión y el 4x1000. Si el banco cambia el diseño, solo reemplaza el ejemplo.</div></div><button class="mx" id="ej-x" aria-label="Cerrar">✕</button></div><div class="mb">
+<div id="ej-msg" class="cl2" style="min-height:18px"></div><div id="ej-list"></div><div id="ej-prev" style="margin-top:10px"></div><input type="file" id="ej-file" accept="image/*" style="display:none"></div></div></div>
+<script>(function(){var o=document.getElementById('ejovl'),CT=[],EJ=[],pend=null;
+function $(i){return document.getElementById(i);}
+function msg(t,ok){var m=$('ej-msg');m.textContent=t||'';m.style.color=ok?'var(--brand)':'var(--red)';}
+function err(e){var m=String((e&&e.message)||e||'');if(/app_ejemplo|PGRST2|schema cache|comprobante_ejemplos/.test(m)){return 'Falta instalar el archivo P1_SIMI_comprobantes_ejemplo.sql en Supabase (SQL Editor > New query > pegar > Run).';}return 'No se pudo: '+m.slice(0,120);}
+function fch(d){return d?String(d).slice(0,10):'';}
+function btn(t,f){var b=document.createElement('button');b.type='button';b.className='btn';b.textContent=t;b.style.cssText='padding:6px 10px;min-height:0;font-size:12px';b.addEventListener('click',f);return b;}
+function fila(c,sen){var x=null;EJ.forEach(function(e){if(e.cuenta_id===c.id&&e.sentido===sen){x=e;}});
+ var r=document.createElement('div');r.style.cssText='display:flex;gap:8px;align-items:center;border:1px solid var(--line);border-radius:12px;padding:8px 10px;margin-top:6px';
+ var t=document.createElement('div');t.style.cssText='flex:1;min-width:0;line-height:1.25';var a=document.createElement('b');a.style.cssText='color:var(--head);font-size:13px';a.textContent=sen==='ENTRADA'?'Comprobante de ENTRADA (recibido)':'Comprobante de SALIDA (enviado / pagado)';t.appendChild(a);
+ var sm=document.createElement('small');sm.style.cssText='display:block;color:var(--muted);font-size:11px';sm.textContent=x?'Guardado el '+fch(x.actualizado_en):'Sin ejemplo todavía';t.appendChild(sm);r.appendChild(t);
+ r.appendChild(btn(x?'Reemplazar':'Subir',function(){pend={cuenta_id:c.id,sentido:sen};var f=$('ej-file');f.value='';f.click();}));
+ if(x){r.appendChild(btn('Ver',function(){sb.rpc('app_ejemplo_ver',{p_id:x.id}).then(function(q){if(q.error||!q.data||!q.data.ok){msg(err(q.error)||'No pude abrir el ejemplo.');return;}var p=$('ej-prev');p.textContent='';var im=document.createElement('img');im.src='data:'+q.data.mime+';base64,'+q.data.b64;im.alt='Ejemplo';im.style.cssText='max-width:100%;max-height:60vh;border-radius:10px;border:1px solid var(--line)';p.appendChild(im);im.scrollIntoView({block:'center'});});}));
+  r.appendChild(btn('Quitar',function(){if(!confirm('¿Quitar este ejemplo?')){return;}sb.rpc('app_ejemplo_quitar',{p_id:x.id}).then(function(q){if(q.error){msg(err(q.error));return;}msg('Ejemplo quitado.',true);$('ej-prev').textContent='';carga();});}));}
+ return r;}
+function pinta(){var b=$('ej-list');b.textContent='';if(!CT.length){var e=document.createElement('div');e.className='cl2';e.textContent='No encontré tus cuentas.';b.appendChild(e);return;}
+ CT.forEach(function(c){var w=document.createElement('div');w.style.cssText='margin-bottom:14px';var h=document.createElement('b');h.style.cssText='color:var(--head)';h.textContent=(c.apodo||c.entidad||'Cuenta')+(c.ultimos4?' · ····'+c.ultimos4:'');w.appendChild(h);w.appendChild(fila(c,'ENTRADA'));w.appendChild(fila(c,'SALIDA'));b.appendChild(w);});}
+function carga(){Promise.all([sb.rpc('app_cuentas_listar'),sb.rpc('app_ejemplos_listar')]).then(function(a){CT=(a[0].data&&a[0].data.cuentas)||[];
+ if(a[1].error||!a[1].data||!a[1].data.ok){msg(err(a[1].error)||'Sin sesión.');EJ=[];}else{EJ=a[1].data.ejemplos||[];}pinta();},function(){msg('No pude conectar. Revisa tu conexión.');});}
+function reduce(file,fin){var fr=new FileReader();fr.onerror=function(){fin(null);};fr.onload=function(){var im=new Image();im.onerror=function(){fin(null);};im.onload=function(){var M=800,k=Math.min(1,M/Math.max(im.width,im.height)),cv=document.createElement('canvas');cv.width=Math.max(1,Math.round(im.width*k));cv.height=Math.max(1,Math.round(im.height*k));var cx=cv.getContext('2d');cx.fillStyle='#fff';cx.fillRect(0,0,cv.width,cv.height);cx.drawImage(im,0,0,cv.width,cv.height);fin(cv.toDataURL('image/jpeg',0.82).split(',')[1]);};im.src=fr.result;};fr.readAsDataURL(file);}
+$('ej-file').addEventListener('change',function(){var f=this.files&&this.files[0];if(!f||!pend){return;}var P=pend;msg('Guardando el ejemplo…',true);
+ reduce(f,function(b64){if(!b64){msg('No pude leer esa imagen. Sube una captura de pantalla (JPG o PNG).');return;}
+  sb.rpc('app_ejemplo_guardar',{p:{cuenta_id:P.cuenta_id,sentido:P.sentido,mime:'image/jpeg',b64:b64}}).then(function(q){if(q.error||!q.data||!q.data.ok){msg(err(q.error)||(q.data&&q.data.error)||'No se pudo guardar.');return;}msg('Ejemplo guardado. Desde ahora el lector lo usa.',true);carga();},function(){msg('No pude conectar. Revisa tu conexión.');});});});
+function abre(){o.style.display='flex';document.body.style.overflow='hidden';msg('');$('ej-prev').textContent='';carga();}
+function cierra(){o.style.display='none';document.body.style.overflow='';}
+$('ej-x').addEventListener('click',cierra);o.addEventListener('click',function(e){if(e.target===o){cierra();}});window.ejemplosAbrir=abre;})();</script>
 <div class="ovl" id="llovl" style="z-index:52"><div class="mdl" style="max-width:640px"><div class="mh"><div><h3>Llaves Bre-B por cuenta</h3><div class="sub2">Con ellas la app reconoce a qué cuenta tuya llega un traslado. Si cambias una llave de cuenta, ponle fecha de fin a la anterior y agrega la nueva.</div></div><button class="mx" id="ll-x" aria-label="Cerrar">✕</button></div><div class="mb">
 <div id="ll-msg" class="cl2" style="min-height:18px"></div><div id="ll-list"></div>
 <div id="ll-form" style="margin-top:12px;border:1px solid var(--line);border-radius:14px;padding:12px;display:grid;gap:8px">
