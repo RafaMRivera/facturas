@@ -2572,11 +2572,11 @@ try{if('serviceWorker' in navigator&&location.protocol==='https:'){window.addEve
   function barra(){var S=$u('cu-sel');S.textContent='';var c=cuentaSel();if(VISTA!=='cuenta'||!c){return;}
     var w=el('div','cu-sc');w.appendChild(miniTh(c));var sx=el('div','cu-sx');sx.appendChild(el('b',null,(c.apodo||c.entidad)+(c.ultimos4?' · •••• '+c.ultimos4:'')));var sv=(c.saldo_actual!=null?Number(c.saldo_actual):Number(c.saldo_inicial||0));sx.appendChild(el('small',sv<0?'neg':null,'Saldo '+(sv<0?'−':'')+'$'+thou(Math.abs(sv))));w.appendChild(sx);S.appendChild(w);
     var all=el('button','cu-back cu-all','▦ Ver todas las cuentas');all.type='button';all.addEventListener('click',function(){VISTA='todas';o.scrollTop=0;pinta();pagina();});S.appendChild(all);}
-  function carga(){if(typeof fsBadge==='function'){fsBadge();}return sb.rpc('app_cuentas_listar').then(function(r){if(r.error||!r.data){msg(errTxt(r.error),'err');return false;}L=r.data.cuentas||[];SER={};MPC={};
+  function carga(n){n=n||0;function otra(){return new Promise(function(ok){setTimeout(function(){ok(carga(n+1));},1500*(n+1));});}if(typeof fsBadge==='function'){fsBadge();}return sb.rpc('app_cuentas_listar').then(function(r){if(r.error||!r.data){if(n<2){return otra();}msg(errTxt(r.error),'err');return false;}L=r.data.cuentas||[];SER={};MPC={};
       var ok=false;L.forEach(function(c){if(c.id===selId){ok=true;}});if(!ok){selId=null;}
       sb.rpc('app_conciliacion_cuentas').then(function(q){CON={};if(q&&!q.error&&q.data&&q.data.cuentas){q.data.cuentas.forEach(function(x){CON[x.cuenta_id]=x;});}CON.__ok=!!(q&&!q.error&&q.data);if(typeof pinta==='function'&&L.length){pinta();}},function(){});
       return sb.rpc('app_saldos_cuentas').then(function(s2){SAL={};if(s2&&!s2.error&&s2.data&&s2.data.saldos){s2.data.saldos.forEach(function(x){SAL[x.cuenta_id]=x;});}L.forEach(function(c){c.saldo_actual=SAL[c.id]?Number(SAL[c.id].saldo_actual):null;});pinta();pagina();return true;},function(){pinta();pagina();return true;});
-    },function(){msg('No pude conectar. Revisa tu conexión.','err');return false;});}
+    },function(){if(n<2){return otra();}msg('No pude conectar. Revisa tu conexión.','err');return false;});}
   function pinta(){var T=$u('cu-t');T.textContent='';var G=$u('cu-l');G.textContent='';var act=L.filter(function(c){return c.activa;});var tot=0;var conAct=act.length>0&&act.every(function(c){return c.saldo_actual!=null;});act.forEach(function(c){tot+=(c.tipo==='TARJETA_CREDITO'?-1:1)*Number(conAct?c.saldo_actual:(c.saldo_inicial||0));});
     o.classList.toggle('modo-c',VISTA==='cuenta'&&!!cuentaSel());
     barra();
