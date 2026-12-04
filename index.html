@@ -1533,6 +1533,7 @@ window.ejVisor=function(src,titulo){var v=document.createElement('div');v.style.
  function cierra(){if(v.parentNode){v.parentNode.removeChild(v);}document.removeEventListener('keydown',esc);}function esc(e){if(e.key==='Escape'){cierra();}}
  x.addEventListener('click',cierra);v.addEventListener('click',function(e){if(e.target===v){cierra();}});document.addEventListener('keydown',esc);document.body.appendChild(v);};
 window.ejBloque=function(host,cid,pend,o){o=o||{};var MAXE=5;
+ var ULT=null,LST=[];
  var COL={ENTRADA:{t:'ENTRADAS (cuando recibes)',h:'Traslado entre tus cuentas, rendimientos, ingreso de un tercero…'},SALIDA:{t:'SALIDAS (cuando envías o pagas)',h:'Pago PSE, transferencia a un tercero, compra…'}};
  function pintar(saved){host.textContent='';var g=document.createElement('div');g.style.cssText='display:grid;grid-template-columns:1fr 1fr;gap:10px';var prev=document.createElement('div');prev.style.cssText='margin-top:8px';
   ['ENTRADA','SALIDA'].forEach(function(sen){var sv=saved.filter(function(e){return e.sentido===sen;}),pe=pend?pend[sen]:[],n=sv.length+pe.length;
@@ -1547,10 +1548,10 @@ window.ejBloque=function(host,cid,pend,o){o=o||{};var MAXE=5;
    inp.addEventListener('change',function(){var fs=Array.prototype.slice.call(inp.files||[]),libre=MAXE-n;if(fs.length>libre){fs=fs.slice(0,Math.max(0,libre));if(o.aviso){o.aviso('Máximo '+MAXE+' por lado: agregué solo los que caben.');}}if(!fs.length){return;}
     if(pend){fs.forEach(function(f){pend[sen].push(f);});pintar(saved);return;}
     var ch=function(t){if(o.aviso){o.aviso(t);}};ch('Subiendo y leyendo '+fs.length+' ejemplo(s)…');
-    fs.reduce(function(pr,f){return pr.then(function(av){return window.ejSubir(cid,sen,f).then(function(t){return t?av.concat([t]):av;});});},Promise.resolve([])).then(function(av){ch(av.length?av.join(' '):'Listo: el sistema leyó el diseño.');recarga();});});
+    fs.reduce(function(pr,f){return pr.then(function(av){return window.ejSubir(cid,sen,f).then(function(t){return t?av.concat([t]):av;});});},Promise.resolve([])).then(function(av){ch(av.length?av.join(' '):'Listo: el sistema leyó el diseño.');recarga().then(function(){var k=LST.filter(function(e){return e.sentido===sen;}).length;ULT=av.length?{ok:false,t:av.join(' ')+(k?' (Hay '+k+' guardado(s); pulsa Ver para revisarlos.)':'')}:(k>0?{ok:true,t:'Guardado: '+k+' ejemplo(s) en '+(sen==='ENTRADA'?'ENTRADAS':'SALIDAS')+'. Pulsa Ver para ver el documento guardado.'}:{ok:false,t:'No quedó guardado: la lista sigue vacía. Vuelve a intentarlo y avísame.'});pintar(LST);});});});
    var ab=btn(n>=MAXE?'Máximo '+MAXE:'+ Agregar',function(){inp.value='';inp.click();});ab.disabled=n>=MAXE;ab.style.marginTop='8px';c.appendChild(ab);c.appendChild(inp);g.appendChild(c);});
-  host.appendChild(g);host.appendChild(prev);}
- function recarga(){return sb.rpc('app_ejemplos_listar').then(function(q){var L=(q.data&&q.data.ejemplos)||[];pintar(L.filter(function(e){return e.cuenta_id===cid;}));if(o.cambio){o.cambio();}},function(){pintar([]);});}
+  host.appendChild(g);host.appendChild(prev);if(ULT){var st=document.createElement('div');st.style.cssText='margin-top:8px;font-size:12px;font-weight:600;color:'+(ULT.ok?'var(--ok,#1a7f37)':'#c0392b');st.textContent=ULT.t;host.appendChild(st);}}
+ function recarga(){return sb.rpc('app_ejemplos_listar').then(function(q){var L=(q.data&&q.data.ejemplos)||[];LST=L.filter(function(e){return e.cuenta_id===cid;});if(q.error||!q.data||!q.data.ok){ULT={ok:false,t:'No pude cargar los ejemplos guardados: '+(err(q.error)||(q.data&&q.data.error)||'sin respuesta')};}pintar(LST);if(o.cambio){o.cambio();}},function(){LST=[];ULT={ok:false,t:'No pude conectar para cargar los ejemplos guardados.'};pintar([]);});}
  if(cid==null){pintar([]);}else{pintar([]);recarga();}
  return {recarga:recarga};};
 function ficha(c){var w=document.createElement('div');w.style.cssText='border:1px solid var(--line);border-radius:12px;padding:10px;margin-top:6px;display:grid;gap:4px';
