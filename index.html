@@ -2642,6 +2642,8 @@ try{if('serviceWorker' in navigator&&location.protocol==='https:'){window.addEve
     if(mAct-mH<=1){d.className+=' ok';d.textContent='✔ Conciliado con extracto hasta '+etq;}else{d.className+=' mid';d.textContent='● Conciliado hasta '+etq+' · faltan '+(mAct-mH-1)+' mes'+((mAct-mH-1)===1?'':'es');}
     d.title='Último extracto leído: hasta el '+dmy(h)+(x.extractos?' · '+x.extractos+' extractos':'');return d;}
   function miniTh(c){var e=entDe(c.entidad);var k=e?e.k:'otra';var d=el('span','cu-th k-'+k+(e&&/^(nequi|nu|uala|lulo|dale|daviplata|cajasocial)$/.test(k)?' cuc img':''));if(!(e&&/^(nequi|nu|uala|lulo|dale|daviplata|cajasocial)$/.test(k))){d.style.background='linear-gradient(135deg,#0A5C36,#062B18)';d.style.display='inline-grid';d.style.placeItems='center';d.style.color='#fff';d.style.fontWeight='800';d.style.fontSize='13px';d.textContent=String(c.entidad||'?').charAt(0).toUpperCase();}else{d.style.aspectRatio='auto';d.style.boxShadow='0 1px 4px rgba(0,0,0,.35)';}return d;}
+  function faltaFn(m){return /PGRST202|Could not find the function|function [^ ]+ does not exist|42883|relation .* does not exist/i.test(String(m||''));}
+  function rpcR(nom,arg,k){k=k||0;return Promise.resolve(sb.rpc(nom,arg)).then(function(r){if(r&&r.error&&k<3&&!faltaFn(r.error.message)){return new Promise(function(ok){setTimeout(ok,1000*(k+1));}).then(function(){return rpcR(nom,arg,k+1);});}return r;});}
   var OJO_A='<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M1 12s4-7 11-7 11 7 11 7-4 7-11 7S1 12 1 12z"/><circle cx="12" cy="12" r="3"/></svg>';
   var OJO_C='<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M17.94 17.94A10.9 10.9 0 0 1 12 19C5 19 1 12 1 12a18.5 18.5 0 0 1 5.06-5.94M9.9 4.24A9.1 9.1 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19M1 1l22 22"/></svg>';
   function ojoOculto(){try{return localStorage.getItem('af_cu_oculto')==='1';}catch(e){return document.body.classList.contains('cu-oculto');}}
@@ -2849,8 +2851,8 @@ try{if('serviceWorker' in navigator&&location.protocol==='https:'){window.addEve
       function cambiaBox(fn){box.style.minHeight=box.offsetHeight+'px';keepPos(typeof cs!=='undefined'?cs:null,function(){box.textContent='';fn();});setTimeout(function(){box.style.minHeight='';},60);}
       function pintaGraf(){rotulo();if(!CATSEL){if(SER[c.id]){cambiaBox(function(){grafica(box,SER[c.id],c);});}return;}
         var tk=++GTK,sel=CATSEL;if(box.firstChild){box.classList.add('cu-rec');}else{box.appendChild(el('div','cu-cargando','Armando la gráfica del filtro…'));}
-        sb.rpc('app_cuenta_serie_cat',{p:{cuenta_id:c.id,tipo:sel.tipo,categoria:sel.cat||'',subcategoria:sel.sub||'',tercero:sel.ter||''}}).then(function(r){if(tk!==GTK||c.id!==selId||!CATSEL){return;}box.classList.remove('cu-rec');
-          if(r.error||!r.data||!r.data.ok){box.textContent='';box.appendChild(el('div','cu-cargando',/function|schema cache|app_cuenta_serie_cat/i.test(String((r.error&&r.error.message)||''))?'Falta instalar el archivo H26_SIMI_filtro_por_categoria.sql en Supabase (SQL Editor > New query > pegar > Run).':'No pude armar la gráfica.'));return;}
+        rpcR('app_cuenta_serie_cat',{p:{cuenta_id:c.id,tipo:sel.tipo,categoria:sel.cat||'',subcategoria:sel.sub||'',tercero:sel.ter||''}}).then(function(r){if(tk!==GTK||c.id!==selId||!CATSEL){return;}box.classList.remove('cu-rec');
+          if(r.error||!r.data||!r.data.ok){box.textContent='';box.appendChild(el('div','cu-cargando',faltaFn(String((r.error&&r.error.message)||''))?'Falta instalar el archivo H26_SIMI_filtro_por_categoria.sql en Supabase (SQL Editor > New query > pegar > Run).':'No pude armar la gráfica.'));return;}
           var dd=r.data;dd.cat=sel;cambiaBox(function(){grafica(box,dd,c);});},function(){if(tk!==GTK){return;}box.classList.remove('cu-rec');box.textContent='';box.appendChild(el('div','cu-cargando','No pude conectar.'));});}
       function refresca(sinCats){sync();pintaGraf();recargaMov(sinCats===true);}
       window.__catAplica=function(sel,forza){holdPos();var antes=TERSEL,dr0=CATDRILL;TERSEL=sel&&sel.ter?sel.ter:'';if(!sel||!sel.cat){CATDRILL=null;}CATSEL=sel?{tipo:sel.tipo,cat:sel.cat||'',sub:sel.sub||'',ter:sel.ter||'',cuenta:c.id}:null;var Pg=$u('cu-pg');var hh0=Pg.offsetHeight;if(hh0>(parseFloat(Pg.style.minHeight)||0)){Pg.style.minHeight=hh0+'px';}
@@ -2868,8 +2870,8 @@ try{if('serviceWorker' in navigator&&location.protocol==='https:'){window.addEve
     var fl=el('div','cu-chips');[['todos','Todos'],['GASTO','Gastos'],['INGRESO','Ingresos'],['TRANSFERENCIA','Traslados'],['pend','Por clasificar']].forEach(function(r){var b=el('button','cu-chip2'+(FIL===r[0]?' on':''),r[1]);b.type='button';b.addEventListener('click',function(){FIL=r[0];lista(c,ml);fl.querySelectorAll('.cu-chip2').forEach(function(x){x.classList.remove('on');});b.classList.add('on');});fl.appendChild(b);});mh.appendChild(fl);sm.appendChild(mh);
     var ml=el('div','cu-ml');ml.appendChild(el('div','cu-cargando','Cargando movimientos…'));sm.appendChild(ml);P.appendChild(sm);
     var pedido=c.id;
-    (SER[c.id]?Promise.resolve({data:SER[c.id]}):sb.rpc('app_cuenta_serie',{p:{cuenta_id:c.id}})).then(function(r){if(pedido!==selId){return;}box.textContent='';
-      if(r.error||!r.data||!r.data.ok){box.appendChild(el('div','cu-cargando',/function|schema cache|app_cuenta_serie/i.test(String((r.error&&r.error.message)||''))?'Falta instalar el archivo SIMI_serie_saldo.sql en Supabase (SQL Editor > New query > pegar > Run).':'No pude armar la gráfica.'));return;}
+    (SER[c.id]?Promise.resolve({data:SER[c.id]}):rpcR('app_cuenta_serie',{p:{cuenta_id:c.id}})).then(function(r){if(pedido!==selId){return;}box.textContent='';
+      if(r.error||!r.data||!r.data.ok){box.appendChild(el('div','cu-cargando',faltaFn(String((r.error&&r.error.message)||''))?'Falta instalar el archivo SIMI_serie_saldo.sql en Supabase (SQL Editor > New query > pegar > Run).':'No pude armar la gráfica.'));return;}
       SER[c.id]=r.data;if(CATSEL){pintaGraf();}else{grafica(box,r.data,c);}},function(){box.textContent='';box.appendChild(el('div','cu-cargando','No pude conectar.'));});
     PAG={off:0,fin:false,cargando:false,gr:null};MOV=[];
     ml.addEventListener('scroll',function(){if(ml.scrollTop+ml.clientHeight>=ml.scrollHeight-140){cargaMas(c,ml,pedido);}});
@@ -2884,7 +2886,7 @@ try{if('serviceWorker' in navigator&&location.protocol==='https:'){window.addEve
     (function lp(){if(stop||Date.now()-ini>2500){return;}if(Math.abs(sc.scrollTop-st0)>1){sc.scrollTop=st0;}requestAnimationFrame(lp);})();}
   function keepPos(anchor,fn){var sc=document.getElementById('cuovl');var t0=anchor?anchor.getBoundingClientRect().top:0;fn();if(sc&&anchor){var t1=anchor.getBoundingClientRect().top;if(Math.abs(t1-t0)>1){sc.scrollTop+=t1-t0;}}}
   function mapCat(r){if(r&&r.data&&r.data.movimientos){r.data.movimientos.forEach(function(m){if(m.valor_cat!=null){m.valor_total=m.valor;m.valor=m.valor_cat;}});}return r;}
-  function rpcMov(p){if(!CATSEL){return sb.rpc('app_movimientos_listar',{p:p});}return sb.rpc('app_movimientos_listar_cat',{p:Object.assign({},p,{tipo:CATSEL.tipo,categoria:CATSEL.cat||'',subcategoria:CATSEL.sub||'',tercero:CATSEL.ter||''})}).then(mapCat);}
+  function rpcMov(p){if(!CATSEL){return rpcR('app_movimientos_listar',{p:p});}return rpcR('app_movimientos_listar_cat',{p:Object.assign({},p,{tipo:CATSEL.tipo,categoria:CATSEL.cat||'',subcategoria:CATSEL.sub||'',tercero:CATSEL.ter||''})}).then(mapCat);}
   function pcTxt(pc){return (pc>0&&pc<0.1?'<0,1':(Math.round(pc*10)/10).toString().replace('.',','))+'%';}
   function filaCat(nombre,v,pc,n,mx,pend,onClick,onVer,sel,ak){var r=el('button','cu-cr'+(pend?' pend':'')+(sel?' sel':''));r.type='button';r.setAttribute('data-n',nombre);r.style.setProperty('--w',Math.max(6,v/mx*100)+'%');r.title=n+' registro'+(n===1?'':'s');
     var tp=el('div','cu-crt');var nm=el('span','cu-crn',nombre);nm.appendChild(el('small',null,'('+n+')'));
@@ -2899,8 +2901,8 @@ try{if('serviceWorker' in navigator&&location.protocol==='https:'){window.addEve
     var BX={};
     function catAct(n){return !!(CATSEL&&CATSEL.tipo===tipo&&CATSEL.cat===n&&(CATSEL.ter||'')===TERSEL);}
     function cargaSubs(n,vCat,bx){if(bx.__ok){return;}bx.__ok=true;bx.textContent='';bx.appendChild(el('div','cu-cargando','Cargando subcategorías…'));
-      sb.rpc('app_cuenta_subcategorias',{p:{cuenta_id:c.id,desde:R.S,hasta:R.E,categoria:n,tercero:TERSEL}}).then(function(r){bx.textContent='';
-        if(r.error||!r.data||!r.data.ok){bx.__ok=false;bx.appendChild(el('div','cu-cargando',/function|schema cache|app_cuenta_subcategorias/i.test(String((r.error&&r.error.message)||''))?'Falta instalar el archivo H28_SIMI_subcategorias.sql en Supabase (SQL Editor > New query > pegar > Run).':'No pude traer las subcategorías.'));return;}
+      rpcR('app_cuenta_subcategorias',{p:{cuenta_id:c.id,desde:R.S,hasta:R.E,categoria:n,tercero:TERSEL}}).then(function(r){bx.textContent='';
+        if(r.error||!r.data||!r.data.ok){bx.__ok=false;bx.appendChild(el('div','cu-cargando',faltaFn(String((r.error&&r.error.message)||''))?'Falta instalar el archivo H28_SIMI_subcategorias.sql en Supabase (SQL Editor > New query > pegar > Run).':'No pude traer las subcategorías.'));return;}
         var L=r.data.gastos||[],tt=Number(r.data.total_gastos)||0;if(!L.length){bx.appendChild(el('div','cu-cargando','Sin subcategorías.'));return;}
         bx.appendChild(el('div','cu-subh','Subcategorías de «'+n+'» · % dentro de la categoría · toca una para filtrar'));
         var m2=Math.max.apply(null,L.map(function(z){return Number(z.valor)||0;}))||1;
@@ -2940,8 +2942,8 @@ try{if('serviceWorker' in navigator&&location.protocol==='https:'){window.addEve
         F.forEach(function(z){var v=Number(z.valor)||0;ls.appendChild(filaCat(z.nombre,v,tot>0?v/tot*100:0,Number(z.movs)||0,mx,false,function(){vista2(z.nombre,v,Number(z.movs)||0);},null,false));});}
       function dato(d){pinta(d.terceros||[],Number(d.total)||0);}
       if(CACHE[SCOPE]){dato(CACHE[SCOPE]);return;}
-      sb.rpc('app_cuenta_categoria_terceros',{p:{cuenta_id:c.id,desde:R.S,hasta:R.E,tipo:tipo,categoria:SCOPE==='esta'?cat:''}}).then(function(r){
-        if(r.error||!r.data||!r.data.ok){ls.textContent='';ls.appendChild(el('div','cu-cargando',/function|schema cache|app_cuenta_categoria_terceros/i.test(String((r.error&&r.error.message)||''))?'Falta instalar el archivo H26_SIMI_filtro_por_categoria.sql en Supabase (SQL Editor > New query > pegar > Run).':'No pude armar el detalle.'));return;}
+      rpcR('app_cuenta_categoria_terceros',{p:{cuenta_id:c.id,desde:R.S,hasta:R.E,tipo:tipo,categoria:SCOPE==='esta'?cat:''}}).then(function(r){
+        if(r.error||!r.data||!r.data.ok){ls.textContent='';ls.appendChild(el('div','cu-cargando',faltaFn(String((r.error&&r.error.message)||''))?'Falta instalar el archivo H26_SIMI_filtro_por_categoria.sql en Supabase (SQL Editor > New query > pegar > Run).':'No pude armar el detalle.'));return;}
         CACHE[SCOPE]=r.data;dato(r.data);},function(){ls.textContent='';ls.appendChild(el('div','cu-cargando','No pude conectar.'));});}
     function vista2(ter,vTer,nTer){VIEW='det';mb.textContent='';h3.textContent=ter;sb2.textContent=EN+' · '+(SCOPE==='esta'?cat:'todas las categorías')+' · '+mny(vTer)+' · '+nTer+' registro'+(nTer===1?'':'s');
       var tb=el('div','cu-tb');var bk=el('button','cu-chip2','← Volver');bk.type='button';bk.addEventListener('click',vista1);tb.appendChild(bk);
@@ -2949,8 +2951,8 @@ try{if('serviceWorker' in navigator&&location.protocol==='https:'){window.addEve
       var brk=el('div','cu-brk');mb.appendChild(brk);
       var ml=el('div','cu-ml');ml.appendChild(el('div','cu-cargando','Cargando movimientos…'));mb.appendChild(ml);
       var custom={gr:null,fin:function(){carga();if(window.__catRecarga){window.__catRecarga();}}};
-      function carga(){var st=ml.scrollTop;sb.rpc('app_movimientos_listar_cat',{p:{cuenta_id:c.id,desde:R.S,hasta:R.E,tipo:tipo,categoria:SCOPE==='esta'?cat:'',tercero:ter,limite:1000}}).then(mapCat).then(function(r){ml.textContent='';custom.gr=null;
-        if(r.error||!r.data){ml.appendChild(el('div','cu-cargando',/function|schema cache|app_movimientos_listar_cat/i.test(String((r.error&&r.error.message)||''))?'Falta instalar el archivo H26_SIMI_filtro_por_categoria.sql en Supabase (SQL Editor > New query > pegar > Run).':'No pude cargar los movimientos.'));return;}
+      function carga(){var st=ml.scrollTop;rpcR('app_movimientos_listar_cat',{p:{cuenta_id:c.id,desde:R.S,hasta:R.E,tipo:tipo,categoria:SCOPE==='esta'?cat:'',tercero:ter,limite:1000}}).then(mapCat).then(function(r){ml.textContent='';custom.gr=null;
+        if(r.error||!r.data){ml.appendChild(el('div','cu-cargando',faltaFn(String((r.error&&r.error.message)||''))?'Falta instalar el archivo H26_SIMI_filtro_por_categoria.sql en Supabase (SQL Editor > New query > pegar > Run).':'No pude cargar los movimientos.'));return;}
         var ms=r.data.movimientos||[];if(!ms.length){ml.appendChild(el('div','cu-cargando','Sin movimientos.'));return;}
         var bc={},bn={};ms.forEach(function(mv){(mv.cats_asig||[]).forEach(function(z){var k=z.categoria||'Sin categoría';bc[k]=(bc[k]||0)+(Number(z.valor)||0);bn[k]=(bn[k]||0)+1;});});
         brk.textContent='';Object.keys(bc).sort(function(p,q2){return bc[q2]-bc[p];}).forEach(function(k){var sp=el('span');sp.appendChild(el('b',null,k));sp.appendChild(document.createTextNode(' · '+mny(Math.round(bc[k]))+' ('+bn[k]+')'));brk.appendChild(sp);});
@@ -2960,13 +2962,13 @@ try{if('serviceWorker' in navigator&&location.protocol==='https:'){window.addEve
       carga();}
     vista1();}
   function terLista(c,R,tipo){var key=c.id+'|'+R.S+'|'+R.E+'|'+tipo;if(TERC.key===key&&TERC.data){return Promise.resolve(TERC.data);}
-    return sb.rpc('app_cuenta_categoria_terceros',{p:{cuenta_id:c.id,desde:R.S,hasta:R.E,tipo:tipo,categoria:''}}).then(function(r){var t=(r.data&&r.data.terceros)||[];TERC={key:key,data:t};return t;});}
+    return rpcR('app_cuenta_categoria_terceros',{p:{cuenta_id:c.id,desde:R.S,hasta:R.E,tipo:tipo,categoria:''}}).then(function(r){var t=(r.data&&r.data.terceros)||[];TERC={key:key,data:t};return t;});}
   function catsCarga(c,cs){var R=rango(null),pedido=c.id,ter=TERSEL;
     var vieja=!!cs.querySelector('.cu-cb');var st0=(cs.querySelector('.cu-clist')||{}).scrollTop||0;
     if(vieja){cs.style.minHeight=cs.offsetHeight+'px';cs.classList.add('cu-rec');}else{cs.textContent='';cs.appendChild(el('div','cu-cargando','Calculando categorías…'));}
-    var rp=ter?sb.rpc('app_cuenta_categorias_ter',{p:{cuenta_id:c.id,desde:R.S,hasta:R.E,tercero:ter}}):sb.rpc('app_cuenta_categorias',{p:{cuenta_id:c.id,desde:R.S,hasta:R.E}});
+    var rp=ter?sb.rpc('app_cuenta_categorias_ter',{p:{cuenta_id:c.id,desde:R.S,hasta:R.E,tercero:ter}}):rpcR('app_cuenta_categorias',{p:{cuenta_id:c.id,desde:R.S,hasta:R.E}});
     rp.then(function(r){if(pedido!==selId||ter!==TERSEL){return;}cs.classList.remove('cu-rec');cs.style.minHeight='';cs.textContent='';
-      if(r.error||!r.data||!r.data.ok){cs.appendChild(el('div','cu-cargando',/function|schema cache|app_cuenta_categorias/i.test(String((r.error&&r.error.message)||''))?(ter?'Falta instalar el archivo H27_SIMI_categorias_por_tercero.sql en Supabase (SQL Editor > New query > pegar > Run).':'Falta instalar el archivo H24_SIMI_categorias_cuenta.sql en Supabase (SQL Editor > New query > pegar > Run).'):'No pude armar las categorías.'));return;}
+      if(r.error||!r.data||!r.data.ok){cs.appendChild(el('div','cu-cargando',faltaFn(String((r.error&&r.error.message)||''))?(ter?'Falta instalar el archivo H27_SIMI_categorias_por_tercero.sql en Supabase (SQL Editor > New query > pegar > Run).':'Falta instalar el archivo H24_SIMI_categorias_cuenta.sql en Supabase (SQL Editor > New query > pegar > Run).'):'No pude armar las categorías.'));return;}
       ANIMN=vieja;
       var hh=el('div','cu-gh');var h=el('div','cu-gt');h.appendChild(el('b',null,'Consumo por categoría'));h.appendChild(el('small',null,'Del '+dmy(R.S)+' al '+dmy(R.E)+' · % sobre el total, sin traslados entre tus cuentas. Toca una categoría: se despliegan sus subcategorías y se filtra todo el reporte.'));hh.appendChild(h);
       var tg=el('div','cu-chips');var gr=el('div','cu-cg1');
@@ -2993,7 +2995,7 @@ try{if('serviceWorker' in navigator&&location.protocol==='https:'){window.addEve
   function faltaMas(ml){if(ml.closest&&ml.closest('.cu-pg')){var r=ml.getBoundingClientRect();return r.bottom<=(window.innerHeight||document.documentElement.clientHeight)+320;}return ml.scrollHeight<=ml.clientHeight+24;}
   function cargaMas(c,ml,pedido){if(PAG.cargando||PAG.fin||pedido!==selId){return;}PAG.cargando=true;if(MOV.length){pie(ml,'Cargando más movimientos…');}
     var RGm=rango(null);rpcMov({cuenta_id:c.id,desde:RGm.S,hasta:RGm.E,limite:PG,desplazar:PAG.off}).then(function(r){PAG.cargando=false;if(pedido!==selId){return;}if(ml.__lim){ml.textContent='';ml.__lim=false;ml.classList.remove('cu-rec');ml.style.minHeight='';ml.scrollTop=0;}quitaPie(ml);
-      if(r.error||!r.data){PAG.fin=true;ml.appendChild(el('div','cu-cargando',/function|schema cache|app_movimientos/i.test(String((r.error&&r.error.message)||''))?'Falta instalar el archivo SIMI_movimientos.sql en Supabase.':'No pude cargar los movimientos.'));return;}
+      if(r.error||!r.data){PAG.fin=true;ml.appendChild(el('div','cu-cargando',faltaFn(String((r.error&&r.error.message)||''))?'Falta instalar el archivo SIMI_movimientos.sql en Supabase.':'No pude cargar los movimientos.'));return;}
       var nu=r.data.movimientos||[];PAG.off+=nu.length;if(nu.length<PG){PAG.fin=true;}MOV=MOV.concat(nu);pintaFilas(c,ml,nu);
       if(!MOV.length){ml.appendChild(el('div','cu-cargando','Esta cuenta todavía no tiene movimientos. Llegarán solos desde tus comprobantes y extractos.'));return;}
       if(PAG.fin){pie(ml,(ml.querySelector('.cu-mr')?'Eso es todo: '+MOV.length+' movimientos.':'No hay movimientos con ese filtro.'));}else{pie(ml,'Desliza hacia abajo para ver más');if(faltaMas(ml)){cargaMas(c,ml,pedido);}}
