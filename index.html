@@ -1345,6 +1345,12 @@ html[data-theme=dark] .cu-dr.m-in .cu-dv{color:#6EE7A0!important}html[data-theme
 #cuovl .fabw{z-index:6}
 #cuovl .cu-pg{padding-bottom:12px}
 #cuovl .cu-ml{padding-bottom:76px;scroll-padding-bottom:76px}
+/* v26: la lista de movimientos no tiene scroll propio (se desliza la página con el dedo en cualquier punto) y Pau queda visible sobre Cuentas */
+#cuovl .cu-pg .cu-ml{max-height:none!important;overflow:visible!important;overscroll-behavior:auto;padding-right:0}
+body.cu-open #ai-fab{z-index:9000!important;bottom:calc(92px + env(safe-area-inset-bottom))!important}
+body.cu-open #ai-panel{z-index:9001!important}
+body.cu-open #ai-voice{z-index:9002!important}
+@media(max-width:700px){body.cu-open #ai-fab{bottom:calc(140px + env(safe-area-inset-bottom))!important}}
 @media(max-width:700px){#cuovl .cu-pg{padding-bottom:4px}#cuovl .cu-ml{max-height:none}}
 </style>
 </head>
@@ -2860,6 +2866,7 @@ try{if('serviceWorker' in navigator&&location.protocol==='https:'){window.addEve
       SER[c.id]=r.data;if(CATSEL){pintaGraf();}else{grafica(box,r.data,c);}},function(){box.textContent='';box.appendChild(el('div','cu-cargando','No pude conectar.'));});
     PAG={off:0,fin:false,cargando:false,gr:null};MOV=[];
     ml.addEventListener('scroll',function(){if(ml.scrollTop+ml.clientHeight>=ml.scrollHeight-140){cargaMas(c,ml,pedido);}});
+    (function(){var sc=document.getElementById('cuovl');if(!sc){return;}if(sc.__cmf){sc.removeEventListener('scroll',sc.__cmf);}sc.__cmf=function(){if(faltaMas(ml)){cargaMas(c,ml,pedido);}};sc.addEventListener('scroll',sc.__cmf,{passive:true});})();
     cargaMas(c,ml,pedido);
   }
   var CATV='gas';var CATSEL=null;var GTK=0;var TERSEL='';var ZOOMV=1;var REFV='dia';var CUTS=[];var CUTM=false;var CATDRILL=null;var NUMV={};var ANID=0;var ANIMN=false;var TERC={key:'',data:null};
@@ -2976,12 +2983,13 @@ try{if('serviceWorker' in navigator&&location.protocol==='https:'){window.addEve
   var PAG={off:0,fin:false,cargando:false,gr:null};var PG=60;
   function pie(ml,t){quitaPie(ml);ml.appendChild(el('div','cu-pie',t));}
   function quitaPie(ml){var x=ml.querySelector('.cu-pie');if(x){x.parentNode.removeChild(x);}var y=ml.querySelector('.cu-cargando');if(y){y.parentNode.removeChild(y);}}
+  function faltaMas(ml){if(ml.closest&&ml.closest('.cu-pg')){var r=ml.getBoundingClientRect();return r.bottom<=(window.innerHeight||document.documentElement.clientHeight)+320;}return ml.scrollHeight<=ml.clientHeight+24;}
   function cargaMas(c,ml,pedido){if(PAG.cargando||PAG.fin||pedido!==selId){return;}PAG.cargando=true;if(MOV.length){pie(ml,'Cargando más movimientos…');}
     var RGm=rango(null);rpcMov({cuenta_id:c.id,desde:RGm.S,hasta:RGm.E,limite:PG,desplazar:PAG.off}).then(function(r){PAG.cargando=false;if(pedido!==selId){return;}if(ml.__lim){ml.textContent='';ml.__lim=false;ml.classList.remove('cu-rec');ml.style.minHeight='';ml.scrollTop=0;}quitaPie(ml);
       if(r.error||!r.data){PAG.fin=true;ml.appendChild(el('div','cu-cargando',/function|schema cache|app_movimientos/i.test(String((r.error&&r.error.message)||''))?'Falta instalar el archivo SIMI_movimientos.sql en Supabase.':'No pude cargar los movimientos.'));return;}
       var nu=r.data.movimientos||[];PAG.off+=nu.length;if(nu.length<PG){PAG.fin=true;}MOV=MOV.concat(nu);pintaFilas(c,ml,nu);
       if(!MOV.length){ml.appendChild(el('div','cu-cargando','Esta cuenta todavía no tiene movimientos. Llegarán solos desde tus comprobantes y extractos.'));return;}
-      if(PAG.fin){pie(ml,(ml.querySelector('.cu-mr')?'Eso es todo: '+MOV.length+' movimientos.':'No hay movimientos con ese filtro.'));}else{pie(ml,'Desliza hacia abajo para ver más');if(ml.scrollHeight<=ml.clientHeight+24){cargaMas(c,ml,pedido);}}
+      if(PAG.fin){pie(ml,(ml.querySelector('.cu-mr')?'Eso es todo: '+MOV.length+' movimientos.':'No hay movimientos con ese filtro.'));}else{pie(ml,'Desliza hacia abajo para ver más');if(faltaMas(ml)){cargaMas(c,ml,pedido);}}
     },function(){PAG.cargando=false;quitaPie(ml);ml.appendChild(el('div','cu-cargando','No pude conectar. Revisa tu conexión.'));});}
   function lista(c,ml){ml.textContent='';PAG.gr=null;pintaFilas(c,ml,MOV);
     if(PAG.fin){pie(ml,ml.querySelector('.cu-mr')?'Eso es todo: '+MOV.length+' movimientos.':(MOV.length?'No hay movimientos con ese filtro.':'Esta cuenta todavía no tiene movimientos.'));}
