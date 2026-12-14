@@ -1232,7 +1232,8 @@ i.bd{font-style:normal;font-weight:800;font-size:10.5px;padding:2px 8px;border-r
 /* ===== Menú lateral de módulos (escritorio): íconos que se expanden al pasar el mouse ===== */
 #rail{display:none}
 @media(min-width:701px){
-  body{padding-left:68px}
+  body.app-in{padding-left:68px}
+  body:not(.app-in) #rail{display:none!important}
   #rail{display:flex;flex-direction:column;position:fixed;left:0;top:0;bottom:0;width:68px;z-index:45;padding:14px 10px;gap:6px;box-sizing:border-box;
     background:var(--hd-bg);border-right:1px solid var(--hd-line);overflow:hidden;transition:width .22s cubic-bezier(.2,.8,.2,1),box-shadow .22s}
   #rail:hover,#rail:has(:focus-visible){width:256px;box-shadow:12px 0 40px rgba(0,0,0,.35)}
