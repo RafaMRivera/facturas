@@ -2030,8 +2030,11 @@ function renderModal(){var p=cur();var ov=$('ovl');if(!p.detalle&&!p.factura){wi
     [['IVA',function(x){return String(x.tipo_impuesto).toUpperCase().indexOf('IVA')===0;},kr.iva,'#D97706'],['INC (impoconsumo)',function(x){return String(x.tipo_impuesto).toUpperCase().indexOf('IVA')!==0;},kr.inc,'#B45309']].forEach(function(g){var c=el('div','card','');c.style.borderTop='4px solid '+g[3];c.appendChild(el('div','lbl',g[0]));c.appendChild(el('div','big',pesos(g[2])));var s3=el('div','sub3','');s3.textContent=g[0]==='IVA'?pc(Number(kr.tasa_iva_base))+' sobre la base gravable':'Impoconsumo registrado';c.appendChild(s3);var rs=ir.filter(g[1]).sort(function(a,b){return Number(b.valor)-Number(a.valor);});var t=document.createElement('table');var th=document.createElement('tr');[['Tipo',''],['Tarifa',''],['Ítems','r'],['Base','r'],['Valor','r']].forEach(function(h){th.appendChild(el('th',h[1],h[0]));});var hd=document.createElement('thead');hd.appendChild(th);t.appendChild(hd);var tb=document.createElement('tbody');rs.forEach(function(x){var tr=document.createElement('tr');[[x.tipo_impuesto,''],[pct2(x.tarifa),''],[x.items,'r'],[pesos(x.base),'r'],[pesos(x.valor),'r']].forEach(function(v){tr.appendChild(el('td',v[1],String(v[0])));});tb.appendChild(tr);});if(!rs.length){var tr0=document.createElement('tr');tr0.appendChild(el('td','','Sin registros para este filtro'));tb.appendChild(tr0);}t.appendChild(tb);c.appendChild(t);wrap.appendChild(c);});tab.appendChild(wrap);return;}
   if(itemsKind){var rows=rowsOf('detalle_items');if(!rows){foot.textContent='Cargando el detalle…';return;}if(!rows.length){foot.textContent='Sin ítems para este filtro.';return;}
     if(isFac){var a=0,iv=0,ic=0;rows.forEach(function(r){a+=Number(r.valor_antes);iv+=Number(r.iva);ic+=Number(r.inc);});mt.textContent='Factura '+rows[0].numero+' · '+rows[0].emisor;ms.textContent='Fecha '+rows[0].fecha;mx.appendChild(document.createElement('br'));mx.appendChild(document.createTextNode('Suma de ítems antes de impuestos '+pesos(a)+' + IVA '+pesos(iv)+' + INC '+pesos(ic)+' = '+pesos(a+iv+ic)+'.'));}
+    var pendF=isFac?rows.filter(function(r){return /^pendientes?(\s|$)/i.test(String(r.categoria||''));}):[];
+    if(pendF.length){mx.appendChild(document.createElement('br'));var bcl=el('button','fu','Clasificar '+pendF.length+(pendF.length===1?' ítem pendiente':' ítems pendientes')+' de esta factura ›');bcl.type='button';bcl.addEventListener('click',function(){if(window.pendAbre){window.pendAbre({textos:pendF.map(function(r){return r.producto;})});}});mx.appendChild(bcl);}
+    function catCel(r){var t=r.categoria+(r.subcategoria?' › '+r.subcategoria:'');if(!isFac||!/^pendientes?(\s|$)/i.test(String(r.categoria||''))){return t;}var b=el('button','fu',t+' · Clasificar');b.type='button';b.addEventListener('click',function(){if(window.pendAbre){window.pendAbre({textos:[r.producto]});}});return b;}
     var heads=[['Fecha'],['Proveedor'],['Factura'],['Ítem'],['Categoría'],['Cant.','right'],['Valor antes de impuestos','right'],['Base gravable','right'],['IVA','right'],['INC','right'],['Tratamiento']];
-    tab.appendChild(mkTable(heads,rows,function(r,row){if(!isFac){row.className='rk';row.addEventListener('click',function(){dash.setParams({factura:r.cufe});});}return [r.fecha,r.emisor,r.numero,r.producto,r.categoria+(r.subcategoria?' › '+r.subcategoria:''),r.cantidad,pesos(r.valor_antes),pesos(r.base),pesos(r.iva),pesos(r.inc),trat(r)];}));
+    tab.appendChild(mkTable(heads,rows,function(r,row){if(!isFac){row.className='rk';row.addEventListener('click',function(){dash.setParams({factura:r.cufe});});}return [r.fecha,r.emisor,r.numero,r.producto,catCel(r),r.cantidad,pesos(r.valor_antes),pesos(r.base),pesos(r.iva),pesos(r.inc),trat(r)];}));
     var tv=rows[0].total_valor;foot.textContent='Mostrando '+rows.length+' de '+rows[0].total_filas+' ítems · '+(isFac?'Suma antes de impuestos':kt.u)+': '+pesos(tv)+(rows[0].total_filas>rows.length?' (los '+rows.length+' de mayor valor)':'');}
   else{var fr=rowsOf('detalle_facturas');if(!fr){foot.textContent='Cargando el detalle…';return;}if(!fr.length){foot.textContent='Ninguna factura en este grupo para el filtro actual.';return;}
     if(p.detalle==='notas'){var hn=[['Fecha'],['Proveedor'],['Nota crédito'],['Factura de origen'],['Valor de la nota','right'],['Base','right'],['IVA','right'],['INC','right'],['Ítems','right']];tab.appendChild(mkTable(hn,fr,function(r){return [r.fecha,r.emisor,r.numero,r.ref,pesos(r.valor),pesos(r.base),pesos(r.iva),pesos(r.inc),r.n_items];}));foot.textContent=fr.length+' notas crédito · Total que restan del gasto: '+pesos(fr[0].total_valor);return;}
@@ -3068,7 +3071,9 @@ try{if('serviceWorker' in navigator&&location.protocol==='https:'){window.addEve
     if(m.clase==='GASTO'&&cf&&cf.length){var top=cf[0],cn={},n=0;cf.forEach(function(x){var k=x.categoria||'Sin categoría';if(!cn[k]){cn[k]=1;n++;}});
       var pend=/^pendientes?(\s|$)/i.test(String(top.categoria||''));
       var sp=el('span','mc-fe',pend?'Ítems de la factura por clasificar':(String(top.categoria||'Sin categoría')+(top.subcategoria?' · '+top.subcategoria:'')+(n>1?' (+'+(n-1)+' más)':'')));
-      sp.title='Categoría tomada de la factura electrónica:\n'+cf.map(function(x){return (x.categoria||'Sin categoría')+(x.subcategoria?' › '+x.subcategoria:'')+': $'+thou(Number(x.valor));}).join('\n');return sp;}
+      sp.title='Categoría tomada de la factura electrónica:\n'+cf.map(function(x){return (x.categoria||'Sin categoría')+(x.subcategoria?' › '+x.subcategoria:'')+': $'+thou(Number(x.valor));}).join('\n');
+      if(pend){sp.textContent='Ítems de la factura por clasificar ›';sp.style.cursor='pointer';sp.setAttribute('role','button');sp.title='Toca para clasificar los ítems pendientes';sp.addEventListener('click',function(ev){ev.stopPropagation();if(window.pendAbre){window.pendAbre(null);}});}
+      return sp;}
     var has=m.clase==='GASTO'?!!m.subcategoria_id:!!m.fuente_ingreso_id;
     var b=el('button','mc-b '+(has?'mc-ok':'bd-p'),has?(m.clase==='GASTO'?((m.categoria?m.categoria+' · ':'')+(m.subcategoria||'')):(m.fuente_ingreso||'')):'Por clasificar');b.type='button';
     b.title=has?'Toca para cambiar':(m.clase==='GASTO'?'Toca para elegir la categoría del gasto':'Toca para elegir la fuente del ingreso');
@@ -3435,15 +3440,17 @@ try{if('serviceWorker' in navigator&&location.protocol==='https:'){window.addEve
 
 /* Ítems pendientes por clasificar: se asignan a mano y se guarda en Supabase */
 (function(){
-  var cl={subcats:[],items:[]};var o=document.createElement('div');o.className='ovl';o.id='clovl';
+  var cl={subcats:[],items:[]};var ONLY=null;var o=document.createElement('div');o.className='ovl';o.id='clovl';
   o.innerHTML='<div class="mdl"><div class="mh"><div><h3>Ítems por clasificar</h3><div class="sub2" id="cl-s"></div></div><button class="mx" id="cl-x" aria-label="Cerrar">✕</button></div><div class="mb"><div class="srch" style="margin-bottom:10px"><input type="text" id="cl-q" placeholder="Buscar ítem pendiente" aria-label="Buscar ítem pendiente"></div><div class="amsg" id="cl-m"></div><div id="cl-l"></div></div></div>';
   document.body.appendChild(o);
   function msg(s,k){var m=$('cl-m');m.textContent=s||'';m.className='amsg'+(s?' '+(k||'err'):'');}
-  function cierra(){o.style.display='none';document.body.style.overflow='';if(cl.__dirty){cl.__dirty=false;try{load(false);}catch(e){}}}
+  function cierra(){o.style.display='none';document.body.style.overflow='';if(cl.__dirty){cl.__dirty=false;try{load(false);}catch(e){}try{if(window.__movRecarga){window.__movRecarga();}if(window.__catRecarga){window.__catRecarga();}}catch(e){}}}
   $('cl-x').addEventListener('click',cierra);o.addEventListener('click',function(e){if(e.target===o){cierra();}});
   function barra(){var b=$('pbar');var n=cl.items.length;if(!n){b.style.display='none';return;}b.style.display='flex';$('pbar-t').textContent=n+(n===1?' ítem está pendiente por clasificar.':' ítems están pendientes por clasificar.')+' Sin categoría no entran bien al análisis de gasto.';}
   function carga(){return sb.rpc('app_pendientes').then(function(r){if(r.error||!r.data){if(r.error&&/app_pendientes|function|schema cache/i.test(r.error.message)){msg('Falta instalar SIMI_clasificar.sql en Supabase.','err');}return;}cl=r.data;barra();pinta();return (window.catRefresca?window.catRefresca():Promise.resolve(false)).then(function(ok){if(ok&&window.__subActivas){cl.subcats=window.__subActivas;pinta();}});});}
-  function pinta(){var q=normT($('cl-q').value);var L=$('cl-l');L.textContent='';var rows=cl.items.filter(function(x){return !q||normT((x.descripcion||'')+' '+(x.nombre||'')).indexOf(q)>=0;});
+  function pinta(){var q=normT($('cl-q').value);var L=$('cl-l');L.textContent='';var base=cl.items,nOnly=0;if(ONLY&&ONLY.length){var sub=cl.items.filter(function(x){return ONLY.indexOf(normT(x.nombre||''))>=0||ONLY.indexOf(normT(x.descripcion||''))>=0;});if(sub.length){base=sub;nOnly=sub.length;}}
+    var rows=base.filter(function(x){return !q||normT((x.descripcion||'')+' '+(x.nombre||'')).indexOf(q)>=0;});
+    if(nOnly){var vb=el('div','hint','Mostrando solo los ítems de la factura que abriste ('+nOnly+'). ');var va=el('button','fu','Ver todos los pendientes ('+cl.items.length+')');va.type='button';va.addEventListener('click',function(){ONLY=null;pinta();});vb.appendChild(va);L.appendChild(vb);}
     $('cl-s').textContent=cl.items.length?cl.items.length+' pendientes, del que más gasto tiene al que menos · elige la categoría y la subcategoría y toca Guardar':'No hay ítems pendientes. ¡Todo clasificado!';
     if(!rows.length){L.appendChild(el('div','hint','Nada que mostrar.'));return;}
     var lim=cl.__lim||40;rows.slice(0,lim).forEach(function(x){var row=el('div','clrow');
@@ -3461,8 +3468,8 @@ try{if('serviceWorker' in navigator&&location.protocol==='https:'){window.addEve
     if(rows.length>lim){var mb=el('button','btn','Ver más ('+(rows.length-lim)+' restantes)');mb.type='button';mb.addEventListener('click',function(){cl.__lim=lim+40;pinta();});L.appendChild(mb);}
     $('cl-q').parentNode.style.display=cl.items.length>15?'':'none';}
   $('cl-q').addEventListener('input',pinta);
-  function abre(){o.style.display='flex';document.body.style.overflow='hidden';msg('');carga();}
-  $('pbar-b').addEventListener('click',abre);
+  function abre(opts){ONLY=(opts&&opts.textos&&opts.textos.length)?opts.textos.map(function(t){return normT(t||'');}):null;o.style.display='flex';document.body.style.overflow='hidden';msg('');carga();}
+  $('pbar-b').addEventListener('click',function(){abre(null);});window.pendAbre=abre;
   var ee=0;var tm=setInterval(function(){if(typeof uid!=='undefined'&&uid){clearInterval(tm);carga();}if(++ee>40){clearInterval(tm);}},1500);
   window.pendRecarga=carga;
 })();
